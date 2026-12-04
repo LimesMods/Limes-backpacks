@@ -154,8 +154,12 @@ public final class LanternChecks {
         check(Math.abs(((Vec3) direction.get(state)).x) > 0.08, "Walking did not swing the lantern");
         var jumping = constructor.newInstance(mounts[0]);
         tick.invoke(jumping, Vec3.ZERO, 0f, true);
-        tick.invoke(jumping, new Vec3(0, 0.4, 0), 0f, false);
-        check(((Vec3) direction.get(jumping)).z < -0.045, "A vertical jump did not swing the lantern");
+        double jumpPeak = 0;
+        for (double height : new double[]{0.4, 0.72, 0.96, 1.12}) {
+            tick.invoke(jumping, new Vec3(0, height, 0), 0f, false);
+            jumpPeak = Math.min(jumpPeak, ((Vec3) direction.get(jumping)).z);
+        }
+        check(jumpPeak < -0.045, "A vertical jump did not swing the lantern");
 
         for (int i = 0; i < 80; i++) tick.invoke(state, position, 120f, true);
         check(((Vec3) direction.get(state)).horizontalDistanceSqr() < 1.0e-7,
@@ -198,15 +202,22 @@ public final class LanternChecks {
         var quickTurn = constructor.newInstance(mounts[0]);
         tick.invoke(quickTurn, Vec3.ZERO, 0f, true);
         double turnPeak = 0;
+        int turnPeakTick = 0;
         for (int i = 0; i < 12; i++) {
             tick.invoke(quickTurn, Vec3.ZERO, 45f, true);
             Vec3 pose = (Vec3) direction.get(quickTurn);
-            turnPeak = Math.max(turnPeak, Math.toDegrees(Math.atan2(pose.horizontalDistance(), -pose.y)));
+            double angle = Math.toDegrees(Math.atan2(pose.horizontalDistance(), -pose.y));
+            if (angle > turnPeak) {
+                turnPeak = angle;
+                turnPeakTick = i + 1;
+            }
         }
         check(stridePeak > 3 && stridePeak < 8, "Walking should produce a small, visible lantern swing");
         check(turnPeak > 20 && turnPeak < 35, "A quick turn should pull the lantern without throwing it too far");
-        System.out.printf(java.util.Locale.ROOT, "Lantern peaks: %.1f degrees walking, %.1f degrees turning.%n",
-                stridePeak, turnPeak);
+        check(turnPeakTick >= 4 && turnPeakTick <= 7, "The lantern should follow a quick turn with a short lag");
+        System.out.printf(java.util.Locale.ROOT,
+                "Lantern peaks: %.1f degrees walking, %.1f degrees turning after %d ticks.%n",
+                stridePeak, turnPeak, turnPeakTick);
 
         checkLanternCollision(mountType, mounts);
         System.out.println("PASS: fixed-length swing lifts backward when falling, stops at both backpacks, and settles.");

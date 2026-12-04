@@ -116,7 +116,7 @@ public final class LanternSwing {
             float forward = (float) (-sin * acceleration.x + cos * acceleration.z);
             float sideways = (float) (cos * acceleration.x + sin * acceleration.z);
             float speed = Math.min(0.45f, (float) velocity.horizontalDistance());
-            stride += speed * 7.0f;
+            stride += speed * 3.8f;
 
             float step = onGround ? speed * (float) Math.sin(stride) : 0;
             float verticalAcceleration = Mth.clamp((float) acceleration.y, -0.65f, 0.65f);
@@ -125,9 +125,9 @@ public final class LanternSwing {
             // lantern and pushes it toward the pocket side, which is model north (-Z).
             float airflow = fallSpeed * fallSpeed;
             Vec3 force = new Vec3(
-                    -1.42f * sideways + 0.0095f * Mth.clamp(turn, -45, 45) + 0.24f * step,
+                    -1.42f * sideways + 0.0115f * Mth.clamp(turn, -45, 45) + 0.14f * step,
                     -0.25f - 0.25f * verticalAcceleration + 0.055f * airflow,
-                    -1.20f * forward - 0.30f * verticalAcceleration - 0.16f * step - 0.59f * airflow);
+                    -1.20f * forward - 0.30f * verticalAcceleration - 0.095f * step - 0.59f * airflow);
             integrate(force);
         }
 
@@ -135,12 +135,13 @@ public final class LanternSwing {
             // Simulate a bob on a fixed-length hinge. Only force along the swing
             // accelerates it, and damping gradually removes its momentum.
             int substeps = 3;
-            double dt = 1.0 / substeps;
+            // Slow the swing without changing where it balances under a steady load.
+            double dt = 0.72 / substeps;
             for (int i = 0; i < substeps; i++) {
                 // Add a soft restoring force near horizontal to model the short mount.
                 Vec3 loaded = force.add(0, -0.8 * Math.max(0, direction.y + 0.20), 0);
                 Vec3 tangentForce = loaded.subtract(direction.scale(loaded.dot(direction)));
-                bobVelocity = bobVelocity.add(tangentForce.scale(dt)).scale(0.875);
+                bobVelocity = bobVelocity.add(tangentForce.scale(dt)).scale(0.91);
                 Vec3 next = direction.add(bobVelocity.scale(dt)).normalize();
                 direction = mount.stopAtContact(direction, next);
                 if (direction != next) {
