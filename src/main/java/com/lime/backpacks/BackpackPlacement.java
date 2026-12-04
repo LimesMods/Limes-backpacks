@@ -20,7 +20,7 @@ public final class BackpackPlacement {
     }
 
     public static InteractionResult onUseBlock(Player player, Level world, InteractionHand hand, BlockHitResult hit) {
-        if (!player.isShiftKeyDown() || !player.getItemInHand(hand).isEmpty()) {
+        if (player.isSpectator() || !player.isShiftKeyDown() || !player.getItemInHand(hand).isEmpty()) {
             return InteractionResult.PASS;
         }
         if (!world.getBlockState(hit.getBlockPos()).is(ModBlocks.BACKPACK_BLOCK)) {
