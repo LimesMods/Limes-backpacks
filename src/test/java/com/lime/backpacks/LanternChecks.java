@@ -27,32 +27,52 @@ public final class LanternChecks {
         checkPerBackpackState();
         checkCarriedShaderLight();
         checkLanternSwing();
+        checkLanternBaseModel();
         if (FabricLoader.getInstance().isModLoaded("modmenu")) {
             checkLanternOptionsFactory();
         }
 
         // No optional API should be needed to load the normal client entrypoint or models.
         Class.forName("com.lime.backpacks.client.LimesBackpacksClient");
-        for (String name : new String[]{"diamond_backpack", "diamond_backpack_worn",
-                "netherite_backpack", "netherite_backpack_worn", "netherite_backpack_empty_quiver"}) {
+        for (String name : new String[]{"diamond_backpack", "diamond_backpack_worn", "diamond_backpack_lantern_glow",
+                "netherite_backpack", "netherite_backpack_worn", "netherite_backpack_empty_quiver",
+                "netherite_backpack_lantern_glow"}) {
             try (var stream = LanternChecks.class.getClassLoader().getResourceAsStream(
                     "assets/limesbackpacks/models/item/" + name + ".json")) {
                 check(stream != null, "Missing lantern model " + name);
                 String json = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                 var parsed = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
                 var elements = parsed.getAsJsonArray("elements");
-                int glowing = 0;
+                int windows = 0;
+                int bands = 0;
                 for (var element : elements) {
                     var cube = element.getAsJsonObject();
-                    if (cube.has("light_emission") && cube.get("light_emission").getAsInt() > 0) {
-                        check(cube.get("name").getAsString().startsWith("lantern_glow_"), "Frame/fabric became emissive");
-                        glowing++;
+                    if (!cube.has("light_emission") || cube.get("light_emission").getAsInt() == 0) continue;
+                    String part = cube.get("name").getAsString();
+                    var faces = cube.getAsJsonObject("faces");
+                    if (part.equals("lantern_glow_band")) {
+                        bands++;
+                        check(faces.size() == 4, name + " is missing part of the glowing band");
+                    } else {
+                        check(part.startsWith("lantern_glow_") && faces.size() == 1, name + " has an extra glowing part");
+                        windows++;
+                    }
+                    for (var face : faces.asMap().values()) {
+                        var details = face.getAsJsonObject();
+                        check(details.get("texture").getAsString().equals("#lantern"), name + " has an incorrect glow texture");
+                        var uv = details.getAsJsonArray("uv");
+                        boolean band = part.equals("lantern_glow_band");
+                        check(uv.get(1).getAsInt() == (band ? 1 : 3)
+                                        && uv.get(3).getAsInt() == (band ? 2 : 8),
+                                name + " glow samples the wrong texture row");
+                        int width = Math.abs(uv.get(0).getAsInt() - uv.get(2).getAsInt());
+                        check(width == (band ? 4 : 6), name + " glow misses the lantern band or edge strips");
                     }
                 }
-                check(glowing == 4, "Expected only four glowing lantern windows");
+                check(windows == 4 && bands == 1, name + " must have four glowing sides and one band");
             }
         }
-        System.out.println("PASS: all five lantern models deserialize with four emissive windows each.");
+        System.out.println("PASS: both lit lanterns have an emissive band and bright edge strips.");
         for (String name : new String[]{"diamond_backpack", "netherite_backpack", "netherite_backpack_empty_quiver"}) {
             try (var stream = LanternChecks.class.getClassLoader().getResourceAsStream(
                     "assets/limesbackpacks/models/item/" + name + "_unlit.json")) {
@@ -65,6 +85,13 @@ public final class LanternChecks {
                     check(!cube.has("light_emission") || cube.get("light_emission").getAsInt() == 0, "Unlit model emits light");
                     String part = cube.get("name").getAsString();
                     if (name.endsWith("empty_quiver")) check(!part.startsWith("arrow_"), "Unlit empty quiver gained arrows");
+                    if (part.equals("vanilla_lantern_0") || part.equals("vanilla_lantern_1")) {
+                        for (String side : java.util.List.of("north", "south", "east", "west")) {
+                            var uv = cube.getAsJsonObject("faces").getAsJsonObject(side).getAsJsonArray("uv");
+                            check(uv.get(1).getAsInt() == 9 && uv.get(3).getAsInt() == 15,
+                                    name + " samples lit colors on its unlit frame");
+                        }
+                    }
                     if (part.startsWith("lantern_unlit_")) {
                         windows++;
                         check(cube.get("shade").getAsBoolean(), "Unlit window lacks shading");
@@ -273,6 +300,39 @@ public final class LanternChecks {
                         mount + " collision moved the lantern off its hinge");
             }
         }
+    }
+
+    private static void checkLanternBaseModel() throws Exception {
+        var loader = LanternChecks.class.getClassLoader();
+        var type = Class.forName("net.minecraft.client.renderer.item.ItemModelResolver", false, loader);
+        var manager = Class.forName("net.minecraft.client.resources.model.ModelManager", false, loader);
+        var resolver = type.getConstructor(manager).newInstance(new Object[]{null});
+        var choose = java.util.Arrays.stream(type.getDeclaredMethods())
+                .filter(method -> method.getName().contains("limesbackpacks$chooseQuiver"))
+                .findFirst().orElseThrow();
+        choose.setAccessible(true);
+
+        var netherite = new ItemStack(ModItems.NETHERITE_BACKPACK);
+        var model = net.minecraft.core.component.DataComponents.ITEM_MODEL;
+        var dark = net.minecraft.resources.Identifier.fromNamespaceAndPath("limesbackpacks",
+                "netherite_backpack_empty_quiver_unlit");
+        netherite.set(model, dark);
+        var worn = (ItemStack) choose.invoke(resolver, netherite, null, netherite,
+                net.minecraft.world.item.ItemDisplayContext.NONE, null, null, 0);
+        var placed = (ItemStack) choose.invoke(resolver, netherite, null, netherite,
+                net.minecraft.world.item.ItemDisplayContext.GROUND, null, null, 0);
+        check(dark.equals(worn.get(model)) && dark.equals(placed.get(model)),
+                "Empty Netherite quiver replaced the dark base under the lit overlay");
+        netherite.remove(model);
+        var lit = (ItemStack) choose.invoke(resolver, netherite, null, netherite,
+                net.minecraft.world.item.ItemDisplayContext.GUI, null, null, 0);
+        check(lit.get(model).getPath().equals("netherite_backpack_empty_quiver"),
+                "Lit backpack icon lost its empty-quiver model");
+        BackpackLantern.toggle(netherite);
+        var off = (ItemStack) choose.invoke(resolver, netherite, null, netherite,
+                net.minecraft.world.item.ItemDisplayContext.GUI, null, null, 0);
+        check(dark.equals(off.get(model)), "Switched-off backpack still selected a lit model");
+        System.out.println("PASS: the empty Netherite quiver respects the dark base and lit/unlit selection.");
     }
 
     private static void checkLanternOptionsFactory() throws Exception {

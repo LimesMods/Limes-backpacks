@@ -33,7 +33,11 @@ public abstract class QuiverItemModelMixin {
     private ItemStack limesbackpacks$chooseQuiver(ItemStack stack, ItemStackRenderState state, ItemStack original,
                                                ItemDisplayContext display, Level world, ItemOwner context, int seed) {
         boolean quiver = QuiverAmmo.isQuiver(stack);
-        boolean unlit = BackpackLantern.hasLantern(stack) && !BackpackLantern.isEnabled(stack);
+        Identifier modelOverride = stack.get(DataComponents.ITEM_MODEL);
+        // Worn and placed renderers can select the dark base and draw the lit details separately.
+        boolean darkBase = modelOverride != null && modelOverride.getNamespace().equals("limesbackpacks")
+                && modelOverride.getPath().endsWith("_unlit");
+        boolean unlit = BackpackLantern.hasLantern(stack) && (!BackpackLantern.isEnabled(stack) || darkBase);
         boolean heldLantern = BackpackLantern.hasLantern(stack)
                 && BackpackLantern.isEnabled(stack)
                 && (display.firstPerson()
@@ -53,10 +57,12 @@ public abstract class QuiverItemModelMixin {
                 || (handDisplay && Minecraft.getInstance().player != null
                 && QuiverAmmo.hasAvailableArrows(Minecraft.getInstance().player));
         if (arrows && !unlit && !heldLantern) return stack;
-        ItemStack rendered = stack.copy();
         String model = quiver ? (arrows ? "netherite_backpack" : "netherite_backpack_empty_quiver")
                 : "diamond_backpack";
-        rendered.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("limesbackpacks", model + (unlit || heldLantern ? "_unlit" : "")));
+        Identifier selectedModel = Identifier.fromNamespaceAndPath("limesbackpacks", model + (unlit || heldLantern ? "_unlit" : ""));
+        if (selectedModel.equals(modelOverride)) return stack;
+        ItemStack rendered = stack.copy();
+        rendered.set(DataComponents.ITEM_MODEL, selectedModel);
         return rendered;
     }
 }
