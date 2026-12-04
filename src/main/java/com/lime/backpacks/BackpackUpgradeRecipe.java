@@ -13,6 +13,7 @@ import net.minecraft.recipe.book.RecipeBookCategory;
 import net.minecraft.recipe.display.RecipeDisplay;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
 import java.util.List;
@@ -29,7 +30,7 @@ public class BackpackUpgradeRecipe implements CraftingRecipe {
         if (!delegate.matches(input, world)) {
             return false;
         }
-        // Only the backpack's contents carry over, so filled bundles or shulker boxes would lose their items.
+        // Only the source backpack carries over its stored items. Reject filled bundles or shulker boxes.
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getStackInSlot(i);
             if (!(stack.getItem() instanceof BackpackItem) && hasStoredItems(stack)) {
@@ -57,6 +58,10 @@ public class BackpackUpgradeRecipe implements CraftingRecipe {
                 ContainerComponent container = stack.get(DataComponentTypes.CONTAINER);
                 if (container != null) {
                     result.set(DataComponentTypes.CONTAINER, container);
+                }
+                Text customName = stack.get(DataComponentTypes.CUSTOM_NAME);
+                if (customName != null) {
+                    result.set(DataComponentTypes.CUSTOM_NAME, customName);
                 }
                 break;
             }

@@ -1,6 +1,7 @@
 package com.lime.backpacks;
 
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -48,7 +49,8 @@ public class BackpackItem extends Item {
 
             @Override
             public Text getDisplayName() {
-                return Text.translatable("item.limesbackpacks." + tier.getId() + "_backpack");
+                return stack.getOrDefault(DataComponentTypes.CUSTOM_NAME,
+                        Text.translatable("item.limesbackpacks." + tier.getId() + "_backpack"));
             }
         };
     }

@@ -1,16 +1,31 @@
 package com.lime.backpacks;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryOps;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.text.Text;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 public final class PlacedBackpackChecks {
-    public static void run() {
+    public static void run() throws IOException {
         ModBlocks.register();
+        checkCustomNames();
         checkShapesAndParticles();
         checkClientSync();
         checkBreakLifecycle();
@@ -57,6 +72,62 @@ public final class PlacedBackpackChecks {
 
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    private static void checkCustomNames() throws IOException {
+        var registries = DynamicRegistryManager.of(Registries.REGISTRIES);
+        BackpackUpgradeRecipe recipe;
+        try (var stream = PlacedBackpackChecks.class.getResourceAsStream(
+                "/data/limesbackpacks/recipe/netherite_backpack_upgrade.json")) {
+            check(stream != null, "Missing Netherite upgrade recipe");
+            var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            // This test runs without a world, so Minecraft has not loaded item tags.
+            json.getAsJsonObject().getAsJsonObject("key").addProperty("H", "minecraft:shulker_box");
+            var ops = RegistryOps.of(JsonOps.INSTANCE, registries);
+            recipe = new BackpackUpgradeRecipe.Serializer().codec().codec().parse(ops, json).getOrThrow();
+        }
+
+        var diamond = new ItemStack(ModItems.DIAMOND_BACKPACK);
+        var diamondItem = (BackpackItem) diamond.getItem();
+        var inventory = new BackpackInventory(diamond, diamondItem.getTier().getSlotCount());
+        var name = Text.literal("Trail Pack");
+        diamond.set(DataComponentTypes.CUSTOM_NAME, name);
+        inventory.setStack(53, new ItemStack(Items.DIAMOND, 7));
+        check(diamondItem.createScreenFactory(diamond, inventory).getDisplayName().equals(name),
+                "Named backpack item lost its inventory title");
+
+        var input = CraftingRecipeInput.create(3, 3, List.of(
+                new ItemStack(Items.NETHERITE_INGOT), new ItemStack(Items.NETHER_STAR), new ItemStack(Items.NETHERITE_INGOT),
+                new ItemStack(Items.ECHO_SHARD), diamond, new ItemStack(Items.ECHO_SHARD),
+                new ItemStack(Items.CRYING_OBSIDIAN), new ItemStack(Items.SHULKER_BOX), new ItemStack(Items.CRYING_OBSIDIAN)));
+        check(recipe.matches(input, null), "Netherite recipe did not match the filled backpack and empty shulker box");
+        var upgraded = recipe.craft(input, registries);
+        check(upgraded.isOf(ModItems.NETHERITE_BACKPACK), "Upgrade did not produce a Netherite backpack");
+        check(name.equals(upgraded.get(DataComponentTypes.CUSTOM_NAME)), "Upgrade dropped the custom name");
+        var netheriteItem = (BackpackItem) upgraded.getItem();
+        var upgradedInventory = new BackpackInventory(upgraded, netheriteItem.getTier().getSlotCount());
+        check(upgradedInventory.getStack(53).isOf(Items.DIAMOND) && upgradedInventory.getStack(53).getCount() == 7,
+                "Upgrade changed backpack contents or slot position");
+
+        var state = ModBlocks.BACKPACK_BLOCK.getDefaultState();
+        var placed = new BackpackBlockEntity(BlockPos.ORIGIN, state);
+        placed.setBackpack(upgraded);
+        var restored = new BackpackBlockEntity(BlockPos.ORIGIN, state);
+        restored.read(NbtReadView.create(ErrorReporter.EMPTY, registries,
+                placed.toInitialChunkDataNbt(registries)));
+        check(netheriteItem.createScreenFactory(restored.getBackpack(), restored).getDisplayName().equals(name),
+                "Placed and reloaded backpack lost its custom inventory title");
+        check(restored.getStack(53).isOf(Items.DIAMOND) && restored.getStack(53).getCount() == 7,
+                "Placed and reloaded backpack lost its contents");
+
+        diamond.remove(DataComponentTypes.CUSTOM_NAME);
+        var unnamed = recipe.craft(input, registries);
+        check(unnamed.get(DataComponentTypes.CUSTOM_NAME) == null, "Unnamed upgrade unexpectedly gained a custom name");
+        var unnamedInventory = new BackpackInventory(unnamed, netheriteItem.getTier().getSlotCount());
+        check(netheriteItem.createScreenFactory(unnamed, unnamedInventory).getDisplayName()
+                        .equals(Text.translatable("item.limesbackpacks.netherite_backpack")),
+                "Unnamed backpack lost its default tier title");
+        System.out.println("PASS: upgrades and placed saves retain names and contents; inventory titles fall back to the tier name.");
     }
 
     private static void checkBreakLifecycle() {
