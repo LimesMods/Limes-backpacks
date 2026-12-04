@@ -2,6 +2,7 @@ package com.lime.backpacks;
 
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -48,7 +49,8 @@ public class BackpackItem extends Item {
 
             @Override
             public Component getDisplayName() {
-                return Component.translatable("item.limesbackpacks." + tier.getId() + "_backpack");
+                return stack.getOrDefault(DataComponents.CUSTOM_NAME,
+                        Component.translatable("item.limesbackpacks." + tier.getId() + "_backpack"));
             }
         };
     }
