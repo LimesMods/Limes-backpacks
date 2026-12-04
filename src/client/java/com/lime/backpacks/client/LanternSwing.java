@@ -18,7 +18,7 @@ public final class LanternSwing {
             Identifier.fromNamespaceAndPath("limesbackpacks", "diamond_backpack_lantern_glow");
     private static final Identifier NETHERITE_GLOW =
             Identifier.fromNamespaceAndPath("limesbackpacks", "netherite_backpack_lantern_glow");
-    private static final Map<Player, Motion> MOTION = new WeakHashMap<>();
+    private static final Map<Player, PlayerMotion> MOTION = new WeakHashMap<>();
     private static final Vec3 HANGING_DOWN = new Vec3(0, -1, 0);
 
     private LanternSwing() {}
@@ -30,8 +30,8 @@ public final class LanternSwing {
         }
         if (client.isPaused()) return;
         for (Player player : client.level.players()) {
-            Motion motion = MOTION.computeIfAbsent(player, ignored -> new Motion());
-            motion.tick(player.position(), player.getYRot(), player.onGround());
+            PlayerMotion motion = MOTION.get(player);
+            if (motion != null) motion.tick(player);
         }
     }
 
@@ -39,7 +39,7 @@ public final class LanternSwing {
         if (display != ItemDisplayContext.NONE && !display.firstPerson()
                 && display != ItemDisplayContext.THIRD_PERSON_LEFT_HAND
                 && display != ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) return null;
-        if (!BackpackClientOptions.lanternPhysics() || MOTION.isEmpty()) return null;
+        if (!BackpackClientOptions.lanternPhysics()) return null;
 
         Identifier model = stack.get(DataComponents.ITEM_MODEL);
         boolean netherite = stack.is(ModItems.NETHERITE_BACKPACK) || NETHERITE_GLOW.equals(model);
@@ -47,18 +47,36 @@ public final class LanternSwing {
 
         Minecraft client = Minecraft.getInstance();
         Player player = owner instanceof Player p ? p : display.firstPerson() ? client.player : null;
-        Motion motion = MOTION.get(player);
-        if (motion == null) return null;
+        if (player == null) return null;
+        LanternMount mount = netherite ? LanternMount.NETHERITE : LanternMount.DIAMOND;
+        Motion motion = MOTION.computeIfAbsent(player, ignored -> new PlayerMotion()).forMount(mount);
 
         float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 direction = motion.previousDirection.lerp(motion.direction, partialTick).normalize();
         if (direction.y < 0 && direction.horizontalDistanceSqr() < 1.0e-7) return null;
-        return new Pose(netherite, direction);
+        return new Pose(mount, mount.stopAtContact(motion.previousDirection, direction));
     }
 
-    public record Pose(boolean netherite, Vec3 direction) {}
+    public record Pose(LanternMount mount, Vec3 direction) {}
+
+    private static final class PlayerMotion {
+        private final Motion[] motions = new Motion[LanternMount.values().length];
+
+        Motion forMount(LanternMount mount) {
+            int index = mount.ordinal();
+            if (motions[index] == null) motions[index] = new Motion(mount);
+            return motions[index];
+        }
+
+        void tick(Player player) {
+            for (Motion motion : motions) {
+                if (motion != null) motion.tick(player.position(), player.getYRot(), player.onGround());
+            }
+        }
+    }
 
     static final class Motion {
+        private final LanternMount mount;
         private Vec3 previousPosition;
         private Vec3 previousVelocity = Vec3.ZERO;
         private float previousYaw;
@@ -66,6 +84,10 @@ public final class LanternSwing {
         private Vec3 previousDirection = HANGING_DOWN;
         private Vec3 direction = HANGING_DOWN;
         private Vec3 bobVelocity = Vec3.ZERO;
+
+        Motion(LanternMount mount) {
+            this.mount = mount;
+        }
 
         void tick(Vec3 position, float yaw, boolean onGround) {
             if (previousPosition == null) {
@@ -119,7 +141,12 @@ public final class LanternSwing {
                 Vec3 loaded = force.add(0, -0.8 * Math.max(0, direction.y + 0.20), 0);
                 Vec3 tangentForce = loaded.subtract(direction.scale(loaded.dot(direction)));
                 bobVelocity = bobVelocity.add(tangentForce.scale(dt)).scale(0.90);
-                direction = direction.add(bobVelocity.scale(dt)).normalize();
+                Vec3 next = direction.add(bobVelocity.scale(dt)).normalize();
+                direction = mount.stopAtContact(direction, next);
+                if (direction != next) {
+                    // Metal loses most of its momentum on contact with cloth.
+                    bobVelocity = bobVelocity.scale(-0.15);
+                }
                 bobVelocity = bobVelocity.subtract(direction.scale(bobVelocity.dot(direction)));
             }
         }

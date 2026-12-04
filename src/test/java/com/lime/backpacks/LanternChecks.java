@@ -137,21 +137,25 @@ public final class LanternChecks {
                 "Lantern swing render hook is missing");
 
         var motion = Class.forName("com.lime.backpacks.client.LanternSwing$Motion", false, loader);
-        var constructor = motion.getDeclaredConstructor();
+        var mountType = Class.forName("com.lime.backpacks.client.LanternMount", false, loader);
+        var mounts = mountType.getEnumConstants();
+        var constructor = motion.getDeclaredConstructor(mountType);
         constructor.setAccessible(true);
         var tick = motion.getDeclaredMethod("tick", Vec3.class, float.class, boolean.class);
         tick.setAccessible(true);
         var direction = motion.getDeclaredField("direction");
         direction.setAccessible(true);
-        var state = constructor.newInstance();
+        var state = constructor.newInstance(mounts[0]);
 
         tick.invoke(state, Vec3.ZERO, 90f, true);
         check(((Vec3) direction.get(state)).y == -1, "A newly tracked lantern moved at rest");
-        var position = new Vec3(0, 0, 0.3);
+        var position = new Vec3(0, 0, -0.3);
         tick.invoke(state, position, 90f, true);
         check(Math.abs(((Vec3) direction.get(state)).x) > 0.08, "Walking did not swing the lantern");
-        tick.invoke(state, position.add(0, 0.4, 0), 120f, false);
-        check(Math.abs(((Vec3) direction.get(state)).z) > 0.08, "Jumping did not swing the lantern");
+        var jumping = constructor.newInstance(mounts[0]);
+        tick.invoke(jumping, Vec3.ZERO, 0f, true);
+        tick.invoke(jumping, new Vec3(0, 0.4, 0), 0f, false);
+        check(((Vec3) direction.get(jumping)).z < -0.045, "A vertical jump did not swing the lantern");
 
         for (int i = 0; i < 80; i++) tick.invoke(state, position, 120f, true);
         check(((Vec3) direction.get(state)).horizontalDistanceSqr() < 1.0e-7,
@@ -161,7 +165,7 @@ public final class LanternChecks {
         tick.invoke(state, position.add(20, 0, 0), 170f, true);
         check(((Vec3) direction.get(state)).y == -1, "Teleport left a swing impulse");
 
-        var falling = constructor.newInstance();
+        var falling = constructor.newInstance(mounts[1]);
         var fallPosition = new Vec3(0, 100, 0);
         tick.invoke(falling, fallPosition, 0f, false);
         for (int i = 0; i < 24; i++) {
@@ -181,7 +185,29 @@ public final class LanternChecks {
         for (int i = 0; i < 80; i++) tick.invoke(falling, fallPosition, 0f, true);
         check(((Vec3) direction.get(falling)).horizontalDistanceSqr() < 1.0e-7,
                 "Lantern did not settle after landing");
-        System.out.println("PASS: fixed-length lantern swing reacts to movement, lifts backward during falls, and settles after landing.");
+        checkLanternCollision(mountType, mounts);
+        System.out.println("PASS: fixed-length swing lifts backward when falling, stops at both backpacks, and settles.");
+    }
+
+    private static void checkLanternCollision(Class<?> mountType, Object[] mounts) throws Exception {
+        var intersects = mountType.getDeclaredMethod("intersects", Vec3.class);
+        intersects.setAccessible(true);
+        var stopAtContact = mountType.getDeclaredMethod("stopAtContact", Vec3.class, Vec3.class);
+        stopAtContact.setAccessible(true);
+        var rest = new Vec3(0, -1, 0);
+        var clearSwing = new Vec3(0.48, -0.77, -0.42).normalize();
+        for (Object mount : mounts) {
+            check(!(boolean) intersects.invoke(mount, rest), mount + " lantern collides in its resting pose");
+            check(clearSwing.equals(stopAtContact.invoke(mount, rest, clearSwing)),
+                    mount + " backpack blocked a swing into open space");
+            for (Vec3 blocked : new Vec3[]{new Vec3(-0.65, -0.75, 0).normalize(), new Vec3(0, -0.8, 0.6)}) {
+                check((boolean) intersects.invoke(mount, blocked), mount + " missed a lantern clipping pose");
+                Vec3 resolved = (Vec3) stopAtContact.invoke(mount, rest, blocked);
+                check(!(boolean) intersects.invoke(mount, resolved), mount + " left the lantern inside the backpack");
+                check(Math.abs(resolved.lengthSqr() - 1) < 1.0e-6,
+                        mount + " collision moved the lantern off its hinge");
+            }
+        }
     }
 
     private static void checkLanternOptionsFactory() throws Exception {

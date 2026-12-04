@@ -7,9 +7,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,14 +35,7 @@ abstract class ItemLayerRenderStateMixin {
         LanternSwing.Pose pose = ((LanternSwingRenderState) this$0).limesbackpacks$getLanternPose();
         if (pose == null || quads.isEmpty()) return quads;
 
-        // The pivot is the upper centre of the moving metal loop in each model.
-        float x = (pose.netherite() ? 13.8f : 13.58f) / 16;
-        float y = (pose.netherite() ? 12.082f : 12.45f) / 16;
-        float z = (pose.netherite() ? 5.949f : 6.031f) / 16;
-        Vec3 direction = pose.direction();
-        var rotation = new Quaternionf().rotationTo(0, -1, 0,
-                (float) direction.x, (float) direction.y, (float) direction.z);
-        Matrix4f swing = new Matrix4f().translate(x, y, z).rotate(rotation).translate(-x, -y, -z);
+        Matrix4f swing = pose.mount().transform(pose.direction());
         var moved = new ArrayList<BakedQuad>(quads.all().size());
         for (BakedQuad quad : quads.all()) {
             Identifier sprite = quad.materialInfo().sprite().contents().name();
