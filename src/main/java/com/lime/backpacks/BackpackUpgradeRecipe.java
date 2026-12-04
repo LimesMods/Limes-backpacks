@@ -3,6 +3,7 @@ package com.lime.backpacks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BundleContents;
@@ -30,7 +31,7 @@ public class BackpackUpgradeRecipe implements CraftingRecipe {
         if (!delegate.matches(input, world)) {
             return false;
         }
-        // Only the backpack's contents carry over, so filled bundles or shulker boxes would lose their items.
+        // Only the source backpack carries over its stored items. Reject filled bundles or shulker boxes.
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
             if (!(stack.getItem() instanceof BackpackItem) && hasStoredItems(stack)) {
@@ -58,6 +59,10 @@ public class BackpackUpgradeRecipe implements CraftingRecipe {
                 ItemContainerContents container = stack.get(DataComponents.CONTAINER);
                 if (container != null) {
                     result.set(DataComponents.CONTAINER, container);
+                }
+                Component customName = stack.get(DataComponents.CUSTOM_NAME);
+                if (customName != null) {
+                    result.set(DataComponents.CUSTOM_NAME, customName);
                 }
                 break;
             }
