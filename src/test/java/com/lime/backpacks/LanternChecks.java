@@ -26,6 +26,10 @@ public final class LanternChecks {
         check(BackpackLantern.hasLantern(new ItemStack(ModItems.NETHERITE_BACKPACK)), "Netherite not lit");
         checkPerBackpackState();
         checkCarriedShaderLight();
+        checkLanternSwing();
+        if (FabricLoader.getInstance().isModLoaded("modmenu")) {
+            checkLanternOptionsFactory();
+        }
 
         // No optional API should be needed to load the normal client entrypoint or models.
         Class.forName("com.lime.backpacks.client.LimesBackpacksClient");
@@ -123,6 +127,55 @@ public final class LanternChecks {
 
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    private static void checkLanternSwing() throws Exception {
+        var loader = LanternChecks.class.getClassLoader();
+        var layer = Class.forName("net.minecraft.client.renderer.item.ItemStackRenderState$LayerRenderState", false, loader);
+        check(java.util.Arrays.stream(layer.getDeclaredMethods())
+                        .anyMatch(method -> method.getName().contains("limesbackpacks$swingLantern")),
+                "Lantern swing render hook is missing");
+
+        var motion = Class.forName("com.lime.backpacks.client.LanternSwing$Motion", false, loader);
+        var constructor = motion.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        var tick = motion.getDeclaredMethod("tick", Vec3.class, float.class, boolean.class);
+        tick.setAccessible(true);
+        var pitch = motion.getDeclaredField("pitch");
+        pitch.setAccessible(true);
+        var roll = motion.getDeclaredField("roll");
+        roll.setAccessible(true);
+        var state = constructor.newInstance();
+
+        tick.invoke(state, Vec3.ZERO, 90f, true);
+        check(pitch.getFloat(state) == 0 && roll.getFloat(state) == 0, "A newly tracked lantern moved at rest");
+        var position = new Vec3(0, 0, 0.3);
+        tick.invoke(state, position, 90f, true);
+        check(Math.abs(roll.getFloat(state)) > 1, "Walking did not swing the lantern");
+        tick.invoke(state, position.add(0, 0.4, 0), 120f, false);
+        check(Math.abs(pitch.getFloat(state)) > 0.1, "Jumping did not swing the lantern");
+
+        for (int i = 0; i < 80; i++) tick.invoke(state, position, 120f, true);
+        check(Math.abs(pitch.getFloat(state)) < 0.02 && Math.abs(roll.getFloat(state)) < 0.02,
+                "Lantern did not settle after stopping");
+        tick.invoke(state, position, 170f, true);
+        check(Math.abs(roll.getFloat(state)) > 1, "Turning at rest did not swing the lantern");
+        tick.invoke(state, position.add(20, 0, 0), 170f, true);
+        check(pitch.getFloat(state) == 0 && roll.getFloat(state) == 0, "Teleport left a swing impulse");
+        System.out.println("PASS: lantern swing reacts to movement and turns, settles at rest, and resets on teleport.");
+    }
+
+    private static void checkLanternOptionsFactory() throws Exception {
+        var loader = LanternChecks.class.getClassLoader();
+        var menuApi = Class.forName("com.terraformersmc.modmenu.api.ModMenuApi", false, loader);
+        var factoryType = Class.forName("com.terraformersmc.modmenu.api.ConfigScreenFactory", false, loader);
+        // The verification launcher has no Minecraft instance to create a screen.
+        var entries = FabricLoader.getInstance().getEntrypointContainers("modmenu", menuApi);
+        var entry = entries.stream().filter(value -> value.getProvider().getMetadata().getId().equals("limesbackpacks"))
+                .findFirst().orElseThrow().getEntrypoint();
+        var factory = menuApi.getMethod("getModConfigScreenFactory").invoke(entry);
+        check(factoryType.isInstance(factory), "Mod Menu could not load the backpack settings factory");
+        System.out.println("PASS: Mod Menu loads the backpack settings factory.");
     }
 
     private static void bindBackpackComponents() {

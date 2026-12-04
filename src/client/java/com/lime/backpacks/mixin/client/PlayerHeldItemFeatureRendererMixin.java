@@ -2,6 +2,7 @@ package com.lime.backpacks.mixin.client;
 
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.ModItems;
+import com.lime.backpacks.client.LanternSwingRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -60,6 +61,8 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
                 null,
                 0
         );
+        ((LanternSwingRenderState) limesbackpacks$lanternGlow).limesbackpacks$setLanternPose(
+                ((LanternSwingRenderState) itemRenderState).limesbackpacks$getLanternPose());
         limesbackpacks$lanternGlow.submit(
                 matrices, renderQueue,
                 0xF000F0,

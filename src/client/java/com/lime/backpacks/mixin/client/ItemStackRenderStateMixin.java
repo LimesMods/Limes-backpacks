@@ -1,0 +1,31 @@
+package com.lime.backpacks.mixin.client;
+
+import com.lime.backpacks.client.LanternSwing;
+import com.lime.backpacks.client.LanternSwingRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(ItemStackRenderState.class)
+abstract class ItemStackRenderStateMixin implements LanternSwingRenderState {
+    @Unique
+    private LanternSwing.Pose limesbackpacks$lanternPose;
+
+    @Override
+    public LanternSwing.Pose limesbackpacks$getLanternPose() {
+        return limesbackpacks$lanternPose;
+    }
+
+    @Override
+    public void limesbackpacks$setLanternPose(LanternSwing.Pose pose) {
+        limesbackpacks$lanternPose = pose;
+    }
+
+    @Inject(method = "clear", at = @At("HEAD"), require = 1)
+    private void limesbackpacks$clearLanternPose(CallbackInfo ci) {
+        limesbackpacks$lanternPose = null;
+    }
+}

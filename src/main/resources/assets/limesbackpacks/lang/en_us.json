@@ -1,4 +1,6 @@
 {
+  "options.limesbackpacks.title": "Lime's Backpacks",
+  "options.limesbackpacks.lantern_physics": "Lantern physics",
   "itemGroup.limesbackpacks.backpacks": "Backpacks",
   "key.category.limesbackpacks.backpacks": "Lime's Backpacks",
   "key.limesbackpacks.open_backpack": "Open Backpack",

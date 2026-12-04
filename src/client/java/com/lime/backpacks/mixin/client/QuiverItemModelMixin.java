@@ -3,6 +3,8 @@ package com.lime.backpacks.mixin.client;
 import com.lime.backpacks.QuiverAmmo;
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.QuiverUser;
+import com.lime.backpacks.client.LanternSwing;
+import com.lime.backpacks.client.LanternSwingRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.Minecraft;
@@ -15,10 +17,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemModelResolver.class)
 public abstract class QuiverItemModelMixin {
+    @Inject(method = "updateForTopItem", at = @At("TAIL"), require = 1)
+    private void limesbackpacks$setLanternPose(ItemStackRenderState state, ItemStack stack, ItemDisplayContext display,
+                                             Level world, ItemOwner owner, int seed, CallbackInfo ci) {
+        ((LanternSwingRenderState) state).limesbackpacks$setLanternPose(LanternSwing.forItem(stack, display, owner));
+    }
+
     @ModifyVariable(method = "appendItemLayers", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1)
     private ItemStack limesbackpacks$chooseQuiver(ItemStack stack, ItemStackRenderState state, ItemStack original,
                                                ItemDisplayContext display, Level world, ItemOwner context, int seed) {
