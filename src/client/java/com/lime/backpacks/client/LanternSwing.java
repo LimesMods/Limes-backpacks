@@ -1,6 +1,7 @@
 package com.lime.backpacks.client;
 
 import com.lime.backpacks.ModItems;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -52,9 +53,9 @@ public final class LanternSwing {
         Motion motion = MOTION.computeIfAbsent(player, ignored -> new PlayerMotion()).forMount(mount);
 
         float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Vec3 direction = motion.previousDirection.lerp(motion.direction, partialTick).normalize();
+        Vec3 direction = motion.sample(partialTick);
         if (direction.y < 0 && direction.horizontalDistanceSqr() < 1.0e-7) return null;
-        return new Pose(mount, mount.stopAtContact(motion.previousDirection, direction));
+        return new Pose(mount, direction);
     }
 
     public record Pose(LanternMount mount, Vec3 direction) {}
@@ -76,17 +77,32 @@ public final class LanternSwing {
     }
 
     static final class Motion {
+        private static final int SUBSTEPS = 3;
         private final LanternMount mount;
+        private final Vec3[] poses = new Vec3[SUBSTEPS + 1];
         private Vec3 previousPosition;
         private Vec3 previousVelocity = Vec3.ZERO;
         private float previousYaw;
         private float stride;
-        private Vec3 previousDirection = HANGING_DOWN;
+
         private Vec3 direction = HANGING_DOWN;
         private Vec3 bobVelocity = Vec3.ZERO;
 
         Motion(LanternMount mount) {
             this.mount = mount;
+            Arrays.fill(poses, HANGING_DOWN);
+        }
+
+        Vec3 sample(float partialTick) {
+            float frame = Mth.clamp(partialTick, 0, 1) * SUBSTEPS;
+            int index = Math.min((int) frame, SUBSTEPS - 1);
+            Vec3 from = poses[index];
+            Vec3 next = poses[index + 1];
+            float progress = frame - index;
+            if (progress == 0 || from.equals(next)) return from;
+            if (progress == 1) return next;
+            Vec3 to = from.lerp(next, progress).normalize();
+            return mount.slideAtContact(from, to);
         }
 
         void tick(Vec3 position, float yaw, boolean onGround) {
@@ -99,11 +115,12 @@ public final class LanternSwing {
             previousPosition = position;
             float turn = Mth.wrapDegrees(yaw - previousYaw);
             previousYaw = yaw;
-            previousDirection = direction;
+            poses[0] = direction;
             // Teleports change the sample position without moving the hinge through the world.
             if (velocity.horizontalDistanceSqr() > 2.25 || Math.abs(velocity.y) > 4.5) {
                 previousVelocity = Vec3.ZERO;
-                previousDirection = direction = HANGING_DOWN;
+                direction = HANGING_DOWN;
+                Arrays.fill(poses, HANGING_DOWN);
                 bobVelocity = Vec3.ZERO;
                 return;
             }
@@ -134,21 +151,21 @@ public final class LanternSwing {
         private void integrate(Vec3 force) {
             // Simulate a bob on a fixed-length hinge. Only force along the swing
             // accelerates it, and damping gradually removes its momentum.
-            int substeps = 3;
             // Slow the swing without changing where it balances under a steady load.
-            double dt = 0.72 / substeps;
-            for (int i = 0; i < substeps; i++) {
+            double dt = 0.72 / SUBSTEPS;
+            for (int i = 0; i < SUBSTEPS; i++) {
                 // Add a soft restoring force near horizontal to model the short mount.
                 Vec3 loaded = force.add(0, -0.8 * Math.max(0, direction.y + 0.20), 0);
                 Vec3 tangentForce = loaded.subtract(direction.scale(loaded.dot(direction)));
                 bobVelocity = bobVelocity.add(tangentForce.scale(dt)).scale(0.91);
                 Vec3 next = direction.add(bobVelocity.scale(dt)).normalize();
-                direction = mount.stopAtContact(direction, next);
+                direction = mount.slideAtContact(direction, next);
                 if (direction != next) {
-                    // Metal loses most of its momentum on contact with cloth.
-                    bobVelocity = bobVelocity.scale(-0.15);
+                    // Remove the blocked part of the velocity, keeping the glide along the cloth.
+                    bobVelocity = bobVelocity.subtract(next.subtract(direction).scale(1.05 / dt));
                 }
                 bobVelocity = bobVelocity.subtract(direction.scale(bobVelocity.dot(direction)));
+                poses[i + 1] = direction;
             }
         }
     }

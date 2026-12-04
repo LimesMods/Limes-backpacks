@@ -74,6 +74,31 @@ public enum LanternMount {
         return false;
     }
 
+    Vec3 slideAtContact(Vec3 from, Vec3 to) {
+        Vec3 contact = stopAtContact(from, to);
+        if (contact == to) return to;
+
+        // A cloth pocket can block one direction without blocking the whole swing.
+        // Resolve the remaining move along the two axes tangent to the hinge.
+        Quaternionf rotation = rotation(contact);
+        Vector3f x = rotation.transformUnitPositiveX(new Vector3f());
+        Vector3f z = rotation.transformUnitPositiveZ(new Vector3f());
+        Vec3 across = new Vec3(x.x, x.y, x.z);
+        Vec3 along = new Vec3(z.x, z.y, z.z);
+        Vec3 remaining = to.subtract(contact);
+        Vec3 acrossStep = across.scale(remaining.dot(across));
+        Vec3 alongStep = along.scale(remaining.dot(along));
+        if (acrossStep.lengthSqr() >= alongStep.lengthSqr()) {
+            return moveAlong(moveAlong(contact, acrossStep), alongStep);
+        }
+        return moveAlong(moveAlong(contact, alongStep), acrossStep);
+    }
+
+    private Vec3 moveAlong(Vec3 from, Vec3 step) {
+        if (step.lengthSqr() < 1.0e-10) return from;
+        return stopAtContact(from, from.add(step).normalize());
+    }
+
     // Check halfway on longer swings to catch contact before the end of the step.
     Vec3 stopAtContact(Vec3 from, Vec3 to) {
         if (from.equals(to)) return to;

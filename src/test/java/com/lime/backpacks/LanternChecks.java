@@ -220,13 +220,35 @@ public final class LanternChecks {
                 stridePeak, turnPeak, turnPeakTick);
 
         checkLanternCollision(mountType, mounts);
-        System.out.println("PASS: fixed-length swing lifts backward when falling, stops at both backpacks, and settles.");
+        var intersects = mountType.getDeclaredMethod("intersects", Vec3.class);
+        intersects.setAccessible(true);
+        var sample = motion.getDeclaredMethod("sample", float.class);
+        sample.setAccessible(true);
+        for (Object mount : mounts) {
+            var diagonalFall = constructor.newInstance(mount);
+            var airborne = new Vec3(0, 100, 0);
+            tick.invoke(diagonalFall, airborne, 0f, true);
+            for (int i = 0; i < 24; i++) {
+                airborne = airborne.add(0.28, -0.65, 0.18);
+                tick.invoke(diagonalFall, airborne, 0f, false);
+                for (float partial : new float[]{0.2f, 0.5f, 0.8f}) {
+                    Vec3 displayed = (Vec3) sample.invoke(diagonalFall, partial);
+                    check(!(boolean) intersects.invoke(mount, displayed),
+                            mount + " lantern crossed the backpack between simulation steps");
+                }
+            }
+            check(((Vec3) direction.get(diagonalFall)).z < -0.5,
+                    mount + " lantern stayed pinned instead of rising backwards");
+        }
+        System.out.println("PASS: Diamond and Netherite lanterns slide at contact, move during falls, and stay clear between frames.");
     }
 
     private static void checkLanternCollision(Class<?> mountType, Object[] mounts) throws Exception {
         var intersects = mountType.getDeclaredMethod("intersects", Vec3.class);
         intersects.setAccessible(true);
         var stopAtContact = mountType.getDeclaredMethod("stopAtContact", Vec3.class, Vec3.class);
+        var slideAtContact = mountType.getDeclaredMethod("slideAtContact", Vec3.class, Vec3.class);
+        slideAtContact.setAccessible(true);
         stopAtContact.setAccessible(true);
         var rest = new Vec3(0, -1, 0);
         var clearSwing = new Vec3(0.48, -0.77, -0.42).normalize();
@@ -234,6 +256,11 @@ public final class LanternChecks {
             check(!(boolean) intersects.invoke(mount, rest), mount + " lantern collides in its resting pose");
             check(clearSwing.equals(stopAtContact.invoke(mount, rest, clearSwing)),
                     mount + " backpack blocked a swing into open space");
+            Vec3 diagonal = new Vec3(-0.34, -0.82, -0.46).normalize();
+            Vec3 stopped = (Vec3) stopAtContact.invoke(mount, rest, diagonal);
+            Vec3 sliding = (Vec3) slideAtContact.invoke(mount, rest, diagonal);
+            check(sliding.z < stopped.z - 0.20 && !(boolean) intersects.invoke(mount, sliding),
+                    mount + " lantern got stuck when it could still move backwards");
             for (Vec3 blocked : new Vec3[]{new Vec3(-0.65, -0.75, 0).normalize(), new Vec3(0, -0.8, 0.6)}) {
                 check((boolean) intersects.invoke(mount, blocked), mount + " missed a lantern clipping pose");
                 Vec3 resolved = (Vec3) stopAtContact.invoke(mount, rest, blocked);
