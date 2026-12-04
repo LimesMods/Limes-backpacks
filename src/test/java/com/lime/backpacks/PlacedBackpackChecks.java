@@ -1,14 +1,24 @@
 package com.lime.backpacks;
 
-import net.minecraft.SharedConstants;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.TagValueInput;
 
 public final class PlacedBackpackChecks {
     public static void run() {
         ModBlocks.register();
+        checkReleasedSaveFormat();
         checkShapesAndParticles();
         checkClientSync();
         checkBreakLifecycle();
@@ -55,6 +65,42 @@ public final class PlacedBackpackChecks {
 
     private static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
+    }
+
+    private static void checkReleasedSaveFormat() {
+        // Keep this fixture in the released 26.3 save format. Encoding it
+        // with current code could hide a breaking change to the format.
+        CompoundTag savedBackpack;
+        try {
+            savedBackpack = TagParser.parseCompoundFully("""
+                    {id:"limesbackpacks:netherite_backpack",count:1,components:{"minecraft:container":[
+                        {slot:0,item:{id:"minecraft:diamond",count:7}},
+                        {slot:80,item:{id:"minecraft:arrow",count:32}}
+                    ]}}
+                    """);
+        } catch (CommandSyntaxException e) {
+            throw new AssertionError("Invalid released backpack save fixture", e);
+        }
+        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        var ops = RegistryOps.create(NbtOps.INSTANCE, registries);
+        var item = ItemStack.CODEC.parse(ops, savedBackpack).getOrThrow();
+        checkReleasedContents(new BackpackInventory(item, BackpackTier.NETHERITE.getSlotCount()), "Saved backpack item");
+
+        var savedBlock = new CompoundTag();
+        savedBlock.put("Backpack", savedBackpack);
+        var placed = new BackpackBlockEntity(BlockPos.ZERO, ModBlocks.BACKPACK_BLOCK.defaultBlockState());
+        placed.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, savedBlock));
+        checkReleasedContents(placed, "Saved placed backpack");
+        System.out.println("PASS: released backpack saves preserve item types, counts and slot positions.");
+    }
+
+    private static void checkReleasedContents(Container inventory, String source) {
+        check(inventory.getContainerSize() == 81, source + " lost Netherite capacity");
+        check(inventory.getItem(0).is(Items.DIAMOND) && inventory.getItem(0).getCount() == 7,
+                source + " lost the contents of the first slot");
+        check(inventory.getItem(1).isEmpty(), source + " filled a previously empty slot");
+        check(inventory.getItem(80).is(Items.ARROW) && inventory.getItem(80).getCount() == 32,
+                source + " lost the contents of the last slot");
     }
 
     private static void checkBreakLifecycle() {
