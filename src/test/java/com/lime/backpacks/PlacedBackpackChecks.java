@@ -1,24 +1,35 @@
 package com.lime.backpacks;
 
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.JsonOps;
+import java.io.InputStreamReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.TagValueInput;
 
 public final class PlacedBackpackChecks {
-    public static void run() {
+    public static void run() throws IOException {
         ModBlocks.register();
         checkReleasedSaveFormat();
+        checkCustomNames();
         checkShapesAndParticles();
         checkClientSync();
         checkBreakLifecycle();
@@ -101,6 +112,66 @@ public final class PlacedBackpackChecks {
         check(inventory.getItem(1).isEmpty(), source + " filled a previously empty slot");
         check(inventory.getItem(80).is(Items.ARROW) && inventory.getItem(80).getCount() == 32,
                 source + " lost the contents of the last slot");
+    }
+
+    private static void checkCustomNames() throws IOException {
+        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        BackpackUpgradeRecipe recipe;
+        try (var stream = PlacedBackpackChecks.class.getResourceAsStream(
+                "/data/limesbackpacks/recipe/netherite_backpack_upgrade.json")) {
+            check(stream != null, "Missing Netherite upgrade recipe");
+            var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            // This test runs without a world, so Minecraft has not loaded item tags.
+            json.getAsJsonObject().getAsJsonObject("key").addProperty("H", "minecraft:shulker_box");
+            var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
+            recipe = BackpackUpgradeRecipe.Serializer.INSTANCE.codec().codec().parse(ops, json).getOrThrow();
+        }
+
+        var diamond = new ItemStack(ModItems.DIAMOND_BACKPACK);
+        var diamondItem = (BackpackItem) diamond.getItem();
+        var inventory = new BackpackInventory(diamond, diamondItem.getTier().getSlotCount());
+        var name = Component.literal("Trail Pack");
+        diamond.set(DataComponents.CUSTOM_NAME, name);
+        inventory.setItem(53, new ItemStack(Items.DIAMOND, 7));
+        check(diamondItem.createScreenFactory(diamond, inventory).getDisplayName().equals(name),
+                "Named backpack item lost its inventory title");
+
+        for (var ingredient : List.of(Items.NETHERITE_INGOT, Items.NETHER_STAR, Items.ECHO_SHARD,
+                Items.CRYING_OBSIDIAN, Items.SHULKER_BOX)) {
+            ingredient.builtInRegistryHolder().bindComponents(DataComponentMap.EMPTY);
+        }
+        var input = CraftingInput.of(3, 3, List.of(
+                new ItemStack(Items.NETHERITE_INGOT), new ItemStack(Items.NETHER_STAR), new ItemStack(Items.NETHERITE_INGOT),
+                new ItemStack(Items.ECHO_SHARD), diamond, new ItemStack(Items.ECHO_SHARD),
+                new ItemStack(Items.CRYING_OBSIDIAN), new ItemStack(Items.SHULKER_BOX), new ItemStack(Items.CRYING_OBSIDIAN)));
+        check(recipe.matches(input, null), "Netherite recipe did not match the filled backpack and empty shulker box");
+        var upgraded = recipe.assemble(input);
+        check(upgraded.is(ModItems.NETHERITE_BACKPACK), "Upgrade did not produce a Netherite backpack");
+        check(name.equals(upgraded.get(DataComponents.CUSTOM_NAME)), "Upgrade dropped the custom name");
+        var netheriteItem = (BackpackItem) upgraded.getItem();
+        var upgradedInventory = new BackpackInventory(upgraded, netheriteItem.getTier().getSlotCount());
+        check(upgradedInventory.getItem(53).is(Items.DIAMOND) && upgradedInventory.getItem(53).getCount() == 7,
+                "Upgrade changed backpack contents or slot position");
+
+        var state = ModBlocks.BACKPACK_BLOCK.defaultBlockState();
+        var placed = new BackpackBlockEntity(BlockPos.ZERO, state);
+        placed.setBackpack(upgraded);
+        var restored = new BackpackBlockEntity(BlockPos.ZERO, state);
+        restored.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries,
+                placed.saveWithoutMetadata(registries)));
+        check(netheriteItem.createScreenFactory(restored.getBackpack(), restored).getDisplayName().equals(name),
+                "Placed and reloaded backpack lost its custom inventory title");
+        check(restored.getItem(53).is(Items.DIAMOND) && restored.getItem(53).getCount() == 7,
+                "Placed and reloaded backpack lost its contents");
+
+        diamond.remove(DataComponents.CUSTOM_NAME);
+        var unnamed = recipe.assemble(input);
+        check(!unnamed.has(DataComponents.CUSTOM_NAME), "Unnamed upgrade unexpectedly gained a custom name");
+        var unnamedInventory = new BackpackInventory(unnamed, netheriteItem.getTier().getSlotCount());
+        check(netheriteItem.createScreenFactory(unnamed, unnamedInventory).getDisplayName()
+                        .equals(Component.translatable("item.limesbackpacks.netherite_backpack")),
+                "Unnamed backpack lost its default tier title");
+        System.out.println("PASS: upgrades and placed saves retain names and contents; inventory titles fall back to the tier name.");
     }
 
     private static void checkBreakLifecycle() {
