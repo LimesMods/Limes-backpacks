@@ -54,7 +54,7 @@ public final class LanternSwing {
 
         float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 direction = motion.sample(partialTick);
-        if (direction.y < 0 && direction.horizontalDistanceSqr() < 1.0e-7) return null;
+        if (direction.y < 0 && direction.horizontalDistanceSqr() < 1.0e-7 && !mount.hasClearanceOffset()) return null;
         return new Pose(mount, direction);
     }
 
@@ -136,6 +136,8 @@ public final class LanternSwing {
             stride += speed * 3.8f;
 
             float step = onGround ? speed * (float) Math.sin(stride) : 0;
+            // Keep the Diamond swing visible now that the pocket no longer bumps it on each step.
+            if (mount == LanternMount.DIAMOND) step *= 1.65f;
             float verticalAcceleration = Mth.clamp((float) acceleration.y, -0.65f, 0.65f);
             float fallSpeed = onGround ? 0 : Mth.clamp((float) -velocity.y, 0, 1.05f);
             // Approximate airflow past the back of the pack. Faster descent lifts the

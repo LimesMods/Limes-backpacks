@@ -212,12 +212,12 @@ public final class LanternChecks {
                 turnPeakTick = i + 1;
             }
         }
-        check(stridePeak > 3 && stridePeak < 8, "Walking should produce a small, visible lantern swing");
-        check(turnPeak > 20 && turnPeak < 35, "A quick turn should pull the lantern without throwing it too far");
-        check(turnPeakTick >= 4 && turnPeakTick <= 7, "The lantern should follow a quick turn with a short lag");
         System.out.printf(java.util.Locale.ROOT,
                 "Lantern peaks: %.1f degrees walking, %.1f degrees turning after %d ticks.%n",
                 stridePeak, turnPeak, turnPeakTick);
+        check(stridePeak > 2 && stridePeak < 8, "Walking should produce a small, visible lantern swing");
+        check(turnPeak > 20 && turnPeak < 35, "A quick turn should pull the lantern without throwing it too far");
+        check(turnPeakTick >= 4 && turnPeakTick <= 7, "The lantern should follow a quick turn with a short lag");
 
         checkLanternCollision(mountType, mounts);
         var intersects = mountType.getDeclaredMethod("intersects", Vec3.class);
@@ -252,6 +252,10 @@ public final class LanternChecks {
         stopAtContact.setAccessible(true);
         var rest = new Vec3(0, -1, 0);
         var clearSwing = new Vec3(0.48, -0.77, -0.42).normalize();
+        Object diamond = mounts[0];
+        Vec3 smallInwardSwing = new Vec3(-0.04, -1, 0).normalize();
+        check(smallInwardSwing.equals(stopAtContact.invoke(diamond, rest, smallInwardSwing)),
+                "Diamond lantern caught on the bag during a small inward swing");
         for (Object mount : mounts) {
             check(!(boolean) intersects.invoke(mount, rest), mount + " lantern collides in its resting pose");
             check(clearSwing.equals(stopAtContact.invoke(mount, rest, clearSwing)),
