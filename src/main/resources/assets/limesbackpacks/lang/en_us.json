@@ -1,4 +1,9 @@
 {
+  "options.limesbackpacks.title": "Lime's Backpacks",
+  "options.limesbackpacks.lantern_physics": "Lantern physics",
+  "options.limesbackpacks.keybind": "%1$s: %2$s",
+  "options.limesbackpacks.keybind_listening": "Press a key or click",
+  "options.limesbackpacks.keybind_help": "Press Esc to clear this binding.",
   "itemGroup.limesbackpacks.backpacks": "Backpacks",
   "key.category.limesbackpacks.backpacks": "Lime's Backpacks",
   "key.limesbackpacks.open_backpack": "Open Backpack",

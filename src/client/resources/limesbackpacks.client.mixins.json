@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "com.lime.backpacks.mixin.client",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["QuiverItemModelMixin", "LanternItemLightMixin", "HeldItemRendererMixin", "PlayerHeldItemFeatureRendererMixin", "IrisPipelineMaterialMixin", "IrisWorldRenderingSettingsMixin", "IrisCarriedLanternMixin"],
+	"client": ["QuiverItemModelMixin", "ItemStackRenderStateMixin", "ItemLayerRenderStateMixin", "LanternItemLightMixin", "HeldItemRendererMixin", "PlayerHeldItemFeatureRendererMixin", "IrisPipelineMaterialMixin", "IrisWorldRenderingSettingsMixin", "IrisCarriedLanternMixin"],
 	"injectors": {
 		"defaultRequire": 0
 	}

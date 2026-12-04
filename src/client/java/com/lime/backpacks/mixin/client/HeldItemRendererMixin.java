@@ -2,6 +2,8 @@ package com.lime.backpacks.mixin.client;
 
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.ModItems;
+import com.lime.backpacks.client.LanternSwingRenderState;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -30,6 +32,17 @@ public abstract class HeldItemRendererMixin {
     @Unique
     private final ItemStackRenderState limesbackpacks$lanternGlow = new ItemStackRenderState();
 
+    @Inject(method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"),
+            require = 1)
+    private void limesbackpacks$prepareLanternGlow(LivingEntity player, ItemStack stack, ItemDisplayContext display,
+                                                 PoseStack matrices, SubmitNodeCollector renderQueue, int light,
+                                                 CallbackInfo ci, @Local ItemStackRenderState itemState) {
+        ((LanternSwingRenderState) itemState).limesbackpacks$setReplaceDarkLanternFaces(
+                BackpackLantern.isEnabled(stack));
+    }
+
     @Inject(
             method = "renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V",
             at = @At(
@@ -46,8 +59,10 @@ public abstract class HeldItemRendererMixin {
             PoseStack matrices,
             SubmitNodeCollector renderQueue,
             int light,
-            CallbackInfo ci) {
-        if (!BackpackLantern.hasLantern(stack) || !BackpackLantern.isEnabled(stack)) return;
+            CallbackInfo ci, @Local ItemStackRenderState itemState) {
+        var base = (LanternSwingRenderState) itemState;
+        base.limesbackpacks$setReplaceDarkLanternFaces(false);
+        if (!BackpackLantern.isEnabled(stack)) return;
 
         Identifier model = lanternModel(stack);
         if (model == null) return;
@@ -58,6 +73,8 @@ public abstract class HeldItemRendererMixin {
         limesbackpacks$lanternGlow.clear();
         client.getItemModelResolver().updateForLiving(
                 limesbackpacks$lanternGlow, lantern, display, player);
+        ((LanternSwingRenderState) limesbackpacks$lanternGlow).limesbackpacks$setLanternPose(
+                base.limesbackpacks$getLanternPose());
         limesbackpacks$lanternGlow.submit(
                 matrices, renderQueue,
                 0xF000F0,
