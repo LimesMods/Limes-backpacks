@@ -20,7 +20,7 @@ public final class BackpackPlacement {
     }
 
     public static ActionResult onUseBlock(PlayerEntity player, World world, Hand hand, BlockHitResult hit) {
-        if (!player.isSneaking() || !player.getStackInHand(hand).isEmpty()) {
+        if (player.isSpectator() || !player.isSneaking() || !player.getStackInHand(hand).isEmpty()) {
             return ActionResult.PASS;
         }
         if (!world.getBlockState(hit.getBlockPos()).isOf(ModBlocks.BACKPACK_BLOCK)) {
