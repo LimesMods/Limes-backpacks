@@ -162,7 +162,23 @@ public final class LanternChecks {
         check(Math.abs(roll.getFloat(state)) > 4.5, "Turning at rest did not swing the lantern strongly enough");
         tick.invoke(state, position.add(20, 0, 0), 170f, true);
         check(pitch.getFloat(state) == 0 && roll.getFloat(state) == 0, "Teleport left a swing impulse");
-        System.out.println("PASS: lantern swing reacts to movement and turns, settles at rest, and resets on teleport.");
+        var falling = constructor.newInstance();
+        var fallPosition = new Vec3(0, 100, 0);
+        tick.invoke(falling, fallPosition, 0f, false);
+        for (int i = 0; i < 24; i++) {
+            fallPosition = fallPosition.add(0, -0.65, 0);
+            tick.invoke(falling, fallPosition, 0f, false);
+        }
+        check(roll.getFloat(falling) > 12, "Lantern did not stay raised during steady descent");
+        fallPosition = fallPosition.add(0, -2, 0);
+        tick.invoke(falling, fallPosition, 0f, false);
+        check(roll.getFloat(falling) > 12, "Fast descent reset the lantern like a teleport");
+        float raised = roll.getFloat(falling);
+        for (int i = 0; i < 8; i++) tick.invoke(falling, fallPosition, 0f, true);
+        check(roll.getFloat(falling) < raised / 2, "Lantern did not drop back after landing");
+        for (int i = 0; i < 80; i++) tick.invoke(falling, fallPosition, 0f, true);
+        check(Math.abs(roll.getFloat(falling)) < 0.02, "Lantern did not settle after landing");
+        System.out.println("PASS: lantern swing reacts to movement, rises on descent, and settles after landing.");
     }
 
     private static void checkLanternOptionsFactory() throws Exception {

@@ -83,7 +83,7 @@ public final class LanternSwing {
             previousPitch = pitch;
             previousRoll = roll;
             // Do not turn a teleport or a newly tracked player into a large impulse.
-            if (velocity.lengthSqr() > 2.25) {
+            if (velocity.horizontalDistanceSqr() > 2.25 || Math.abs(velocity.y) > 4.5) {
                 previousVelocity = Vec3.ZERO;
                 pitch = roll = pitchVelocity = rollVelocity = 0;
                 previousPitch = previousRoll = 0;
@@ -104,8 +104,10 @@ public final class LanternSwing {
             // jumping and landing add impulses, then the spring settles on its own.
             float step = onGround ? speed * (float) Math.sin(stride) : 0;
             float rise = Mth.clamp((float) acceleration.y, -0.65f, 0.65f);
+            float fallSpeed = onGround ? 0 : Mth.clamp((float) -velocity.y, 0, 0.85f);
             float pitchDrive = 14 * forward + 5 * rise + 4 * step;
-            float rollDrive = -16 * sideways + 0.08f * Mth.clamp(turn, -45, 45) + 7 * step;
+            // Positive roll lifts the side-mounted lantern away from the pack.
+            float rollDrive = -16 * sideways + 0.08f * Mth.clamp(turn, -45, 45) + 7 * step + 4 * fallSpeed;
             pitchVelocity = 0.72f * (pitchVelocity - 0.22f * pitch + 2.0f * pitchDrive);
             rollVelocity = 0.72f * (rollVelocity - 0.22f * roll + 2.0f * rollDrive);
             pitch = Mth.clamp(pitch + pitchVelocity, -28, 28);
