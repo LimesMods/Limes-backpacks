@@ -125,9 +125,9 @@ public final class LanternSwing {
             // lantern and pushes it toward the pocket side, which is model north (-Z).
             float airflow = fallSpeed * fallSpeed;
             Vec3 force = new Vec3(
-                    -1.6f * sideways + 0.012f * Mth.clamp(turn, -45, 45) + 0.45f * step,
-                    -0.22f - 0.28f * verticalAcceleration + 0.055f * airflow,
-                    -1.35f * forward - 0.32f * verticalAcceleration - 0.30f * step - 0.60f * airflow);
+                    -1.42f * sideways + 0.0095f * Mth.clamp(turn, -45, 45) + 0.24f * step,
+                    -0.25f - 0.25f * verticalAcceleration + 0.055f * airflow,
+                    -1.20f * forward - 0.30f * verticalAcceleration - 0.16f * step - 0.59f * airflow);
             integrate(force);
         }
 
@@ -140,7 +140,7 @@ public final class LanternSwing {
                 // Add a soft restoring force near horizontal to model the short mount.
                 Vec3 loaded = force.add(0, -0.8 * Math.max(0, direction.y + 0.20), 0);
                 Vec3 tangentForce = loaded.subtract(direction.scale(loaded.dot(direction)));
-                bobVelocity = bobVelocity.add(tangentForce.scale(dt)).scale(0.90);
+                bobVelocity = bobVelocity.add(tangentForce.scale(dt)).scale(0.875);
                 Vec3 next = direction.add(bobVelocity.scale(dt)).normalize();
                 direction = mount.stopAtContact(direction, next);
                 if (direction != next) {
