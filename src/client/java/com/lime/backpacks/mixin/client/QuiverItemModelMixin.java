@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -26,7 +27,10 @@ public abstract class QuiverItemModelMixin {
     @Inject(method = "updateForTopItem", at = @At("TAIL"), require = 1)
     private void limesbackpacks$setLanternPose(ItemStackRenderState state, ItemStack stack, ItemDisplayContext display,
                                              Level world, ItemOwner owner, int seed, CallbackInfo ci) {
-        ((LanternSwingRenderState) state).limesbackpacks$setLanternPose(LanternSwing.forItem(stack, display, owner));
+        var lanternState = (LanternSwingRenderState) state;
+        lanternState.limesbackpacks$setLanternPose(LanternSwing.forItem(stack, display, owner));
+        lanternState.limesbackpacks$setReplaceDarkLanternFaces(BackpackLantern.isEnabled(stack)
+                && limesbackpacks$hasDarkBase(stack.get(DataComponents.ITEM_MODEL)));
     }
 
     @ModifyVariable(method = "appendItemLayers", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1)
@@ -35,18 +39,11 @@ public abstract class QuiverItemModelMixin {
         boolean quiver = QuiverAmmo.isQuiver(stack);
         Identifier modelOverride = stack.get(DataComponents.ITEM_MODEL);
         // Worn and placed renderers can select the dark base and draw the lit details separately.
-        boolean darkBase = modelOverride != null && modelOverride.getNamespace().equals("limesbackpacks")
-                && modelOverride.getPath().endsWith("_unlit");
-        boolean unlit = BackpackLantern.hasLantern(stack) && (!BackpackLantern.isEnabled(stack) || darkBase);
-        boolean heldLantern = BackpackLantern.hasLantern(stack)
-                && BackpackLantern.isEnabled(stack)
-                && (display.firstPerson()
-                || display == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
-                || display == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        boolean unlit = BackpackLantern.hasLantern(stack)
+                && (!BackpackLantern.isEnabled(stack) || limesbackpacks$hasDarkBase(modelOverride));
+        boolean handDisplay = limesbackpacks$isHeld(display);
+        boolean heldLantern = BackpackLantern.isEnabled(stack) && handDisplay;
         if (!quiver && !unlit && !heldLantern) return stack;
-        boolean handDisplay = display.firstPerson()
-                || display == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
-                || display == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         boolean arrows = !quiver || QuiverAmmo.hasStoredArrows(stack)
                 || (context instanceof Player player && QuiverAmmo.hasAvailableArrows(player))
                 || (context instanceof QuiverUser user && user.limesbackpacks$hasArrows())
@@ -64,5 +61,16 @@ public abstract class QuiverItemModelMixin {
         ItemStack rendered = stack.copy();
         rendered.set(DataComponents.ITEM_MODEL, selectedModel);
         return rendered;
+    }
+
+    @Unique
+    private static boolean limesbackpacks$hasDarkBase(Identifier model) {
+        return model != null && model.getNamespace().equals("limesbackpacks") && model.getPath().endsWith("_unlit");
+    }
+
+    @Unique
+    private static boolean limesbackpacks$isHeld(ItemDisplayContext display) {
+        return display.firstPerson() || display == ItemDisplayContext.THIRD_PERSON_LEFT_HAND
+                || display == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
     }
 }

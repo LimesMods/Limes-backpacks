@@ -28,20 +28,29 @@ abstract class ItemLayerRenderStateMixin {
     private static final Identifier limesbackpacks$unlitPane =
             Identifier.fromNamespaceAndPath("limesbackpacks", "item/lantern_unlit_glass");
 
+    // The unlit model uses an unused tint index to mark surfaces replaced by the glow pass.
+    // These item models have no tint layers, so the marker leaves their color unchanged.
+    @Unique
+    private static final int limesbackpacks$replaceableLanternFace = 31;
+
     @ModifyArg(method = "submit", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitItem(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/item/ItemDisplayContext;III[ILnet/minecraft/client/resources/model/geometry/ItemQuads;Lnet/minecraft/client/renderer/item/ItemStackRenderState$FoilType;)V"),
             index = 6, require = 1)
     private ItemQuads limesbackpacks$swingLantern(ItemQuads quads) {
-        LanternSwing.Pose pose = ((LanternSwingRenderState) this$0).limesbackpacks$getLanternPose();
-        if (pose == null || quads.isEmpty()) return quads;
+        var state = (LanternSwingRenderState) this$0;
+        LanternSwing.Pose pose = state.limesbackpacks$getLanternPose();
+        boolean replaceDarkFaces = state.limesbackpacks$replaceDarkLanternFaces();
+        if ((pose == null && !replaceDarkFaces) || quads.isEmpty()) return quads;
 
-        Matrix4f swing = pose.mount().transform(pose.direction());
+        Matrix4f swing = pose == null ? null : pose.mount().transform(pose.direction());
         var moved = new ArrayList<BakedQuad>(quads.all().size());
         for (BakedQuad quad : quads.all()) {
-            Identifier sprite = quad.materialInfo().sprite().contents().name();
+            var material = quad.materialInfo();
+            if (replaceDarkFaces && material.tintIndex() == limesbackpacks$replaceableLanternFace) continue;
+            Identifier sprite = material.sprite().contents().name();
             // The backpack and its cloth mount use other sprites. Both the dark
             // panes and the separate glowing pass get exactly the same motion.
-            if (limesbackpacks$lantern.equals(sprite) || limesbackpacks$unlitPane.equals(sprite)) {
+            if (swing != null && (limesbackpacks$lantern.equals(sprite) || limesbackpacks$unlitPane.equals(sprite))) {
                 moved.add(new BakedQuad(
                         swing.transformPosition(new Vector3f(quad.position0())),
                         swing.transformPosition(new Vector3f(quad.position1())),

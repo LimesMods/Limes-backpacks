@@ -4300,42 +4300,6 @@
             15
           ],
           "texture": "#lantern"
-        },
-        "north": {
-          "uv": [
-            0,
-            2,
-            6,
-            9
-          ],
-          "texture": "#lantern"
-        },
-        "south": {
-          "uv": [
-            0,
-            2,
-            6,
-            9
-          ],
-          "texture": "#lantern"
-        },
-        "west": {
-          "uv": [
-            0,
-            2,
-            6,
-            9
-          ],
-          "texture": "#lantern"
-        },
-        "east": {
-          "uv": [
-            0,
-            2,
-            6,
-            9
-          ],
-          "texture": "#lantern"
         }
       },
       "name": "vanilla_lantern_0"
@@ -4358,42 +4322,6 @@
             10,
             5,
             14
-          ],
-          "texture": "#lantern"
-        },
-        "north": {
-          "uv": [
-            1,
-            0,
-            5,
-            2
-          ],
-          "texture": "#lantern"
-        },
-        "south": {
-          "uv": [
-            1,
-            0,
-            5,
-            2
-          ],
-          "texture": "#lantern"
-        },
-        "west": {
-          "uv": [
-            1,
-            0,
-            5,
-            2
-          ],
-          "texture": "#lantern"
-        },
-        "east": {
-          "uv": [
-            1,
-            0,
-            5,
-            2
           ],
           "texture": "#lantern"
         }
@@ -6147,12 +6075,12 @@
       "from": [
         1.04,
         7.85,
-        4.648
+        4.651
       ],
       "to": [
         3.8,
         10.15,
-        4.648
+        4.651
       ],
       "shade": false,
       "light_emission": 15,
@@ -6173,12 +6101,12 @@
       "from": [
         1.04,
         7.85,
-        7.414
+        7.411
       ],
       "to": [
         3.8,
         10.15,
-        7.414
+        7.411
       ],
       "shade": false,
       "light_emission": 15,
@@ -6197,12 +6125,12 @@
     {
       "name": "lantern_glow_west",
       "from": [
-        1.037,
+        1.04,
         7.85,
         4.651
       ],
       "to": [
-        1.037,
+        1.04,
         10.15,
         7.411
       ],
@@ -6223,12 +6151,12 @@
     {
       "name": "lantern_glow_east",
       "from": [
-        3.803,
+        3.8,
         7.85,
         4.651
       ],
       "to": [
-        3.803,
+        3.8,
         10.15,
         7.411
       ],
@@ -6249,14 +6177,14 @@
     {
       "name": "lantern_glow_band",
       "from": [
-        1.497,
+        1.5,
         10.61,
-        5.108
+        5.111
       ],
       "to": [
-        3.343,
+        3.34,
         11.07,
-        6.954
+        6.951
       ],
       "shade": false,
       "light_emission": 15,
@@ -6295,6 +6223,159 @@
             1,
             5,
             2
+          ]
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_body_upper",
+      "from": [
+        1.04,
+        10.15,
+        4.651
+      ],
+      "to": [
+        3.8,
+        10.61,
+        7.411
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            2,
+            6,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_body_lower",
+      "from": [
+        1.04,
+        7.39,
+        4.651
+      ],
+      "to": [
+        3.8,
+        7.85,
+        7.411
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            8,
+            6,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_cap_upper",
+      "from": [
+        1.5,
+        11.07,
+        5.111
+      ],
+      "to": [
+        3.34,
+        11.53,
+        6.951
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            1,
+            0,
+            5,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            1,
+            0,
+            5,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            1,
+            0,
+            5,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            1,
+            0,
+            5,
+            1
           ]
         }
       }

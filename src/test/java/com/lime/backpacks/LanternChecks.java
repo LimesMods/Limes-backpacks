@@ -1,5 +1,10 @@
 package com.lime.backpacks;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -28,6 +33,7 @@ public final class LanternChecks {
         checkCarriedShaderLight();
         checkLanternSwing();
         checkLanternBaseModel();
+        checkLanternFaceReplacement();
         if (FabricLoader.getInstance().isModLoaded("modmenu")) {
             checkLanternOptionsFactory();
         }
@@ -70,6 +76,7 @@ public final class LanternChecks {
                     }
                 }
                 check(windows == 4 && bands == 1, name + " must have four glowing sides and one band");
+                checkNoLanternOverlap(name, lanternFaces(elements, false));
             }
         }
         System.out.println("PASS: both lit lanterns have an emissive band and bright edge strips.");
@@ -80,15 +87,20 @@ public final class LanternChecks {
                 String json = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                 var elements = com.google.gson.JsonParser.parseString(json).getAsJsonObject().getAsJsonArray("elements");
                 int windows = 0;
+                int replaceable = 0;
                 for (var element : elements) {
                     var cube = element.getAsJsonObject();
                     check(!cube.has("light_emission") || cube.get("light_emission").getAsInt() == 0, "Unlit model emits light");
+                    for (var face : cube.getAsJsonObject("faces").asMap().values()) {
+                        var details = face.getAsJsonObject();
+                        if (details.has("tintindex") && details.get("tintindex").getAsInt() == 31) replaceable++;
+                    }
                     String part = cube.get("name").getAsString();
                     if (name.endsWith("empty_quiver")) check(!part.startsWith("arrow_"), "Unlit empty quiver gained arrows");
-                    if (part.equals("vanilla_lantern_0") || part.equals("vanilla_lantern_1")) {
-                        for (String side : java.util.List.of("north", "south", "east", "west")) {
-                            var uv = cube.getAsJsonObject("faces").getAsJsonObject(side).getAsJsonArray("uv");
-                            check(uv.get(1).getAsInt() == 9 && uv.get(3).getAsInt() == 15,
+                    if (part.startsWith("lantern_frame_")) {
+                        for (var face : cube.getAsJsonObject("faces").asMap().values()) {
+                            var uv = face.getAsJsonObject().getAsJsonArray("uv");
+                            check(uv.get(1).getAsInt() >= 9 && uv.get(3).getAsInt() <= 15,
                                     name + " samples lit colors on its unlit frame");
                         }
                     }
@@ -100,10 +112,15 @@ public final class LanternChecks {
                         }
                     }
                 }
-                check(windows == 4, "Missing dark windows");
+                check(windows == 4 && replaceable == 16, "Missing dark lantern faces or replacement markers");
+                checkNoLanternOverlap(name + " off", lanternFaces(elements, false));
+                var lit = lanternFaces(elements, true);
+                String glow = name.startsWith("diamond") ? "diamond_backpack_lantern_glow" : "netherite_backpack_lantern_glow";
+                lit.addAll(lanternFaces(readModelElements(glow), false));
+                checkNoLanternOverlap(name + " with glow pass", lit);
             }
         }
-        System.out.println("PASS: all three unlit models have shaded dark windows and preserve quiver state.");
+        System.out.println("PASS: both lanterns use non-overlapping surfaces when lit, when unlit, and with the glow pass.");
         if (FabricLoader.getInstance().isModLoaded("lambdynlights_api")) {
             Class<?> sourceType = Class.forName("dev.lambdaurora.lambdynlights.api.item.ItemLightSource");
             Object source = sourceType.getConstructor(net.minecraft.advancements.predicates.ItemPredicate.class, int.class)
@@ -302,6 +319,61 @@ public final class LanternChecks {
         }
     }
 
+    private static JsonArray readModelElements(String name) throws IOException {
+        try (var stream = LanternChecks.class.getClassLoader().getResourceAsStream(
+                "assets/limesbackpacks/models/item/" + name + ".json")) {
+            check(stream != null, "Missing lantern model " + name);
+            return JsonParser.parseString(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonArray("elements");
+        }
+    }
+
+    private record LanternFace(String part, String side, double plane, double left, double right,
+                               double bottom, double top) {
+        boolean overlaps(LanternFace other) {
+            double epsilon = 0.0001;
+            return side.equals(other.side) && Math.abs(plane - other.plane) < 0.015
+                    && Math.min(right, other.right) - Math.max(left, other.left) > epsilon
+                    && Math.min(top, other.top) - Math.max(bottom, other.bottom) > epsilon;
+        }
+    }
+
+    private static List<LanternFace> lanternFaces(JsonArray elements, boolean removeReplacedFaces) {
+        var result = new ArrayList<LanternFace>();
+        for (var element : elements) {
+            var cube = element.getAsJsonObject();
+            String part = cube.get("name").getAsString();
+            if (!(part.equals("vanilla_lantern_0") || part.equals("vanilla_lantern_1")
+                    || part.startsWith("lantern_glow_") || part.startsWith("lantern_unlit_")
+                    || part.startsWith("lantern_frame_"))) continue;
+            var from = cube.getAsJsonArray("from");
+            var to = cube.getAsJsonArray("to");
+            for (var entry : cube.getAsJsonObject("faces").asMap().entrySet()) {
+                String side = entry.getKey();
+                if (side.equals("up") || side.equals("down")) continue;
+                var face = entry.getValue().getAsJsonObject();
+                if (removeReplacedFaces && face.has("tintindex") && face.get("tintindex").getAsInt() == 31) continue;
+                int depth = side.equals("east") || side.equals("west") ? 0 : 2;
+                int width = depth == 0 ? 2 : 0;
+                var plane = side.equals("north") || side.equals("west") ? from : to;
+                result.add(new LanternFace(part, side, plane.get(depth).getAsDouble(),
+                        from.get(width).getAsDouble(), to.get(width).getAsDouble(),
+                        from.get(1).getAsDouble(), to.get(1).getAsDouble()));
+            }
+        }
+        return result;
+    }
+
+    private static void checkNoLanternOverlap(String model, List<LanternFace> faces) {
+        for (int i = 0; i < faces.size(); i++) {
+            for (int j = i + 1; j < faces.size(); j++) {
+                var face = faces.get(i);
+                var other = faces.get(j);
+                check(!face.overlaps(other), model + " overlaps " + face.part() + " and " + other.part());
+            }
+        }
+    }
+
     private static void checkLanternBaseModel() throws Exception {
         var loader = LanternChecks.class.getClassLoader();
         var type = Class.forName("net.minecraft.client.renderer.item.ItemModelResolver", false, loader);
@@ -333,6 +405,35 @@ public final class LanternChecks {
                 net.minecraft.world.item.ItemDisplayContext.GUI, null, null, 0);
         check(dark.equals(off.get(model)), "Switched-off backpack still selected a lit model");
         System.out.println("PASS: the empty Netherite quiver respects the dark base and lit/unlit selection.");
+    }
+
+    private static void checkLanternFaceReplacement() throws Exception {
+        var loader = LanternChecks.class.getClassLoader();
+        var stateType = Class.forName("net.minecraft.client.renderer.item.ItemStackRenderState", true, loader);
+        var quadType = Class.forName("net.minecraft.client.resources.model.geometry.BakedQuad", true, loader);
+        var materialType = Class.forName("net.minecraft.client.resources.model.geometry.BakedQuad$MaterialInfo", true, loader);
+        var quadsType = Class.forName("net.minecraft.client.resources.model.geometry.ItemQuads", true, loader);
+        var setReplace = Class.forName("com.lime.backpacks.client.LanternSwingRenderState", true, loader)
+                .getMethod("limesbackpacks$setReplaceDarkLanternFaces", boolean.class);
+        Object state = stateType.getConstructor().newInstance();
+        Object layer = stateType.getMethod("newLayer").invoke(state);
+        var filter = java.util.Arrays.stream(layer.getClass().getDeclaredMethods())
+                .filter(method -> method.getName().contains("limesbackpacks$swingLantern"))
+                .findFirst().orElseThrow();
+        filter.setAccessible(true);
+
+        Object material = materialType.getConstructors()[0].newInstance(null, null, null, null, null, 31, null, 0);
+        Object marked = quadType.getConstructors()[0].newInstance(null, null, null, null, 0L, 0L, 0L, 0L, null, material);
+        var markedFaces = List.of(marked);
+        Object quads = quadsType.getConstructor(List.class, List.class, List.class)
+                .newInstance(markedFaces, markedFaces, List.of());
+        check(filter.invoke(layer, quads) == quads, "Off-state renderer removed the dark face");
+        setReplace.invoke(state, true);
+        Object litQuads = filter.invoke(layer, quads);
+        check((boolean) quadsType.getMethod("isEmpty").invoke(litQuads), "Lit renderer still submitted the dark face");
+        stateType.getMethod("clear").invoke(state);
+        check(filter.invoke(layer, quads) == quads, "Reused item state kept the previous glow-pass flag");
+        System.out.println("PASS: submitting the glow pass removes the marked dark face and clears it only for that draw.");
     }
 
     private static void checkLanternOptionsFactory() throws Exception {
