@@ -2,6 +2,7 @@ package com.lime.backpacks.mixin.client;
 
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.ModItems;
+import com.lime.backpacks.client.LanternSwingRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
@@ -33,6 +34,24 @@ public abstract class HeldItemRendererMixin {
     @Unique
     private final ItemStackRenderState limesbackpacks$lanternGlow = new ItemStackRenderState();
 
+    @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"),
+            require = 1)
+    private void limesbackpacks$prepareLanternGlow(
+            PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState, float partialTick,
+            float pitch, InteractionHand hand, float swingProgress, ItemStack stack, float equipProgress,
+            PoseStack matrices, SubmitNodeCollector renderQueue, int light, CallbackInfo ci) {
+        limesbackpacks$handState(handsState, hand).limesbackpacks$setReplaceDarkLanternFaces(
+                BackpackLantern.isEnabled(stack) && Minecraft.getInstance().player != null);
+    }
+
+    @Unique
+    private static LanternSwingRenderState limesbackpacks$handState(FirstPersonHandsAndItemsRenderState state,
+                                                                    InteractionHand hand) {
+        return (LanternSwingRenderState) (hand == InteractionHand.MAIN_HAND
+                ? state.mainHandRenderState : state.offHandRenderState);
+    }
+
     @Inject(
             method = "submitArmWithItem(Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/level/FirstPersonHandsAndItemsRenderState;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V",
             at = @At(
@@ -55,7 +74,9 @@ public abstract class HeldItemRendererMixin {
             SubmitNodeCollector renderQueue,
             int light,
             CallbackInfo ci) {
-        if (!BackpackLantern.hasLantern(stack) || !BackpackLantern.isEnabled(stack)) return;
+        var base = limesbackpacks$handState(handsState, hand);
+        base.limesbackpacks$setReplaceDarkLanternFaces(false);
+        if (!BackpackLantern.isEnabled(stack)) return;
 
         Identifier model = lanternModel(stack);
         if (model == null) return;
@@ -71,6 +92,8 @@ public abstract class HeldItemRendererMixin {
         limesbackpacks$lanternGlow.clear();
         client.getItemModelResolver().updateForLiving(
                 limesbackpacks$lanternGlow, lantern, display, client.player);
+        ((LanternSwingRenderState) limesbackpacks$lanternGlow).limesbackpacks$setLanternPose(
+                base.limesbackpacks$getLanternPose());
         limesbackpacks$lanternGlow.submit(
                 matrices, renderQueue,
                 0xF000F0,

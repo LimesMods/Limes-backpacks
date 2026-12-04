@@ -2,6 +2,7 @@ package com.lime.backpacks.mixin.client;
 
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.ModItems;
+import com.lime.backpacks.client.LanternSwingRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -26,6 +27,17 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
     @Unique
     private final ItemStackRenderState limesbackpacks$lanternGlow = new ItemStackRenderState();
 
+    @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"),
+            require = 1)
+    private void limesbackpacks$prepareLanternGlow(
+            ArmedEntityRenderState renderState, ItemStackRenderState itemRenderState, ItemStack stack,
+            net.minecraft.world.entity.HumanoidArm arm, PoseStack matrices,
+            SubmitNodeCollector renderQueue, int light, CallbackInfo ci) {
+        ((LanternSwingRenderState) itemRenderState).limesbackpacks$setReplaceDarkLanternFaces(
+                BackpackLantern.isEnabled(stack));
+    }
+
     @Inject(
             method = "submitArmWithItem",
             at = @At(value = "INVOKE",
@@ -42,7 +54,9 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
             SubmitNodeCollector renderQueue,
             int light,
             CallbackInfo ci) {
-        if (!BackpackLantern.hasLantern(stack) || !BackpackLantern.isEnabled(stack)) return;
+        var base = (LanternSwingRenderState) itemRenderState;
+        base.limesbackpacks$setReplaceDarkLanternFaces(false);
+        if (!BackpackLantern.isEnabled(stack)) return;
 
         Identifier model = lanternModel(stack);
         if (model == null) return;
@@ -60,6 +74,8 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
                 null,
                 0
         );
+        ((LanternSwingRenderState) limesbackpacks$lanternGlow).limesbackpacks$setLanternPose(
+                base.limesbackpacks$getLanternPose());
         limesbackpacks$lanternGlow.submit(
                 matrices, renderQueue,
                 0xF000F0,
