@@ -151,15 +151,15 @@ public final class LanternChecks {
         check(pitch.getFloat(state) == 0 && roll.getFloat(state) == 0, "A newly tracked lantern moved at rest");
         var position = new Vec3(0, 0, 0.3);
         tick.invoke(state, position, 90f, true);
-        check(Math.abs(roll.getFloat(state)) > 1, "Walking did not swing the lantern");
+        check(Math.abs(roll.getFloat(state)) > 4, "Walking did not swing the lantern strongly enough");
         tick.invoke(state, position.add(0, 0.4, 0), 120f, false);
-        check(Math.abs(pitch.getFloat(state)) > 0.1, "Jumping did not swing the lantern");
+        check(Math.abs(pitch.getFloat(state)) > 3, "Jumping did not swing the lantern strongly enough");
 
         for (int i = 0; i < 80; i++) tick.invoke(state, position, 120f, true);
         check(Math.abs(pitch.getFloat(state)) < 0.02 && Math.abs(roll.getFloat(state)) < 0.02,
                 "Lantern did not settle after stopping");
         tick.invoke(state, position, 170f, true);
-        check(Math.abs(roll.getFloat(state)) > 1, "Turning at rest did not swing the lantern");
+        check(Math.abs(roll.getFloat(state)) > 4.5, "Turning at rest did not swing the lantern strongly enough");
         tick.invoke(state, position.add(20, 0, 0), 170f, true);
         check(pitch.getFloat(state) == 0 && roll.getFloat(state) == 0, "Teleport left a swing impulse");
         System.out.println("PASS: lantern swing reacts to movement and turns, settles at rest, and resets on teleport.");

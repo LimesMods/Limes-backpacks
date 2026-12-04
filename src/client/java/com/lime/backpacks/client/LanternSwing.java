@@ -106,10 +106,10 @@ public final class LanternSwing {
             float rise = Mth.clamp((float) acceleration.y, -0.65f, 0.65f);
             float pitchDrive = 14 * forward + 5 * rise + 4 * step;
             float rollDrive = -16 * sideways + 0.08f * Mth.clamp(turn, -45, 45) + 7 * step;
-            pitchVelocity = 0.68f * (pitchVelocity - 0.22f * pitch + pitchDrive);
-            rollVelocity = 0.68f * (rollVelocity - 0.22f * roll + rollDrive);
-            pitch = Mth.clamp(pitch + pitchVelocity, -16, 16);
-            roll = Mth.clamp(roll + rollVelocity, -14, 14);
+            pitchVelocity = 0.72f * (pitchVelocity - 0.22f * pitch + 2.0f * pitchDrive);
+            rollVelocity = 0.72f * (rollVelocity - 0.22f * roll + 2.0f * rollDrive);
+            pitch = Mth.clamp(pitch + pitchVelocity, -28, 28);
+            roll = Mth.clamp(roll + rollVelocity, -24, 24);
         }
     }
 }
