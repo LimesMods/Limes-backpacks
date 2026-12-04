@@ -19,6 +19,7 @@ public final class LanternSwing {
     private static final Identifier NETHERITE_GLOW =
             Identifier.fromNamespaceAndPath("limesbackpacks", "netherite_backpack_lantern_glow");
     private static final Map<Player, Motion> MOTION = new WeakHashMap<>();
+    private static final Vec3 HANGING_DOWN = new Vec3(0, -1, 0);
 
     private LanternSwing() {}
 
@@ -50,25 +51,21 @@ public final class LanternSwing {
         if (motion == null) return null;
 
         float partialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        float pitch = Mth.lerp(partialTick, motion.previousPitch, motion.pitch);
-        float roll = Mth.lerp(partialTick, motion.previousRoll, motion.roll);
-        if (Math.abs(pitch) < 0.02f && Math.abs(roll) < 0.02f) return null;
-        return new Pose(netherite, pitch, roll);
+        Vec3 direction = motion.previousDirection.lerp(motion.direction, partialTick).normalize();
+        if (direction.y < 0 && direction.horizontalDistanceSqr() < 1.0e-7) return null;
+        return new Pose(netherite, direction);
     }
 
-    public record Pose(boolean netherite, float pitch, float roll) {}
+    public record Pose(boolean netherite, Vec3 direction) {}
 
     static final class Motion {
         private Vec3 previousPosition;
         private Vec3 previousVelocity = Vec3.ZERO;
         private float previousYaw;
         private float stride;
-        private float previousPitch;
-        private float previousRoll;
-        private float pitch;
-        private float roll;
-        private float pitchVelocity;
-        private float rollVelocity;
+        private Vec3 previousDirection = HANGING_DOWN;
+        private Vec3 direction = HANGING_DOWN;
+        private Vec3 bobVelocity = Vec3.ZERO;
 
         void tick(Vec3 position, float yaw, boolean onGround) {
             if (previousPosition == null) {
@@ -80,13 +77,12 @@ public final class LanternSwing {
             previousPosition = position;
             float turn = Mth.wrapDegrees(yaw - previousYaw);
             previousYaw = yaw;
-            previousPitch = pitch;
-            previousRoll = roll;
-            // Do not turn a teleport or a newly tracked player into a large impulse.
+            previousDirection = direction;
+            // Teleports change the sample position without moving the hinge through the world.
             if (velocity.horizontalDistanceSqr() > 2.25 || Math.abs(velocity.y) > 4.5) {
                 previousVelocity = Vec3.ZERO;
-                pitch = roll = pitchVelocity = rollVelocity = 0;
-                previousPitch = previousRoll = 0;
+                previousDirection = direction = HANGING_DOWN;
+                bobVelocity = Vec3.ZERO;
                 return;
             }
 
@@ -100,18 +96,32 @@ public final class LanternSwing {
             float speed = Math.min(0.45f, (float) velocity.horizontalDistance());
             stride += speed * 7.0f;
 
-            // Ground steps drive the lantern gently. Changes in movement, turning,
-            // jumping and landing add impulses, then the spring settles on its own.
             float step = onGround ? speed * (float) Math.sin(stride) : 0;
-            float rise = Mth.clamp((float) acceleration.y, -0.65f, 0.65f);
-            float fallSpeed = onGround ? 0 : Mth.clamp((float) -velocity.y, 0, 0.85f);
-            float pitchDrive = 14 * forward + 5 * rise + 4 * step;
-            // Positive roll lifts the side-mounted lantern away from the pack.
-            float rollDrive = -16 * sideways + 0.08f * Mth.clamp(turn, -45, 45) + 7 * step + 4 * fallSpeed;
-            pitchVelocity = 0.72f * (pitchVelocity - 0.22f * pitch + 2.0f * pitchDrive);
-            rollVelocity = 0.72f * (rollVelocity - 0.22f * roll + 2.0f * rollDrive);
-            pitch = Mth.clamp(pitch + pitchVelocity, -28, 28);
-            roll = Mth.clamp(roll + rollVelocity, -24, 24);
+            float verticalAcceleration = Mth.clamp((float) acceleration.y, -0.65f, 0.65f);
+            float fallSpeed = onGround ? 0 : Mth.clamp((float) -velocity.y, 0, 1.05f);
+            // Approximate airflow past the back of the pack. Faster descent lifts the
+            // lantern and pushes it toward the pocket side, which is model north (-Z).
+            float airflow = fallSpeed * fallSpeed;
+            Vec3 force = new Vec3(
+                    -1.6f * sideways + 0.012f * Mth.clamp(turn, -45, 45) + 0.45f * step,
+                    -0.22f - 0.28f * verticalAcceleration + 0.055f * airflow,
+                    -1.35f * forward - 0.32f * verticalAcceleration - 0.30f * step - 0.60f * airflow);
+            integrate(force);
+        }
+
+        private void integrate(Vec3 force) {
+            // Simulate a bob on a fixed-length hinge. Only force along the swing
+            // accelerates it, and damping gradually removes its momentum.
+            int substeps = 3;
+            double dt = 1.0 / substeps;
+            for (int i = 0; i < substeps; i++) {
+                // Add a soft restoring force near horizontal to model the short mount.
+                Vec3 loaded = force.add(0, -0.8 * Math.max(0, direction.y + 0.20), 0);
+                Vec3 tangentForce = loaded.subtract(direction.scale(loaded.dot(direction)));
+                bobVelocity = bobVelocity.add(tangentForce.scale(dt)).scale(0.90);
+                direction = direction.add(bobVelocity.scale(dt)).normalize();
+                bobVelocity = bobVelocity.subtract(direction.scale(bobVelocity.dot(direction)));
+            }
         }
     }
 }

@@ -141,27 +141,26 @@ public final class LanternChecks {
         constructor.setAccessible(true);
         var tick = motion.getDeclaredMethod("tick", Vec3.class, float.class, boolean.class);
         tick.setAccessible(true);
-        var pitch = motion.getDeclaredField("pitch");
-        pitch.setAccessible(true);
-        var roll = motion.getDeclaredField("roll");
-        roll.setAccessible(true);
+        var direction = motion.getDeclaredField("direction");
+        direction.setAccessible(true);
         var state = constructor.newInstance();
 
         tick.invoke(state, Vec3.ZERO, 90f, true);
-        check(pitch.getFloat(state) == 0 && roll.getFloat(state) == 0, "A newly tracked lantern moved at rest");
+        check(((Vec3) direction.get(state)).y == -1, "A newly tracked lantern moved at rest");
         var position = new Vec3(0, 0, 0.3);
         tick.invoke(state, position, 90f, true);
-        check(Math.abs(roll.getFloat(state)) > 4, "Walking did not swing the lantern strongly enough");
+        check(Math.abs(((Vec3) direction.get(state)).x) > 0.08, "Walking did not swing the lantern");
         tick.invoke(state, position.add(0, 0.4, 0), 120f, false);
-        check(Math.abs(pitch.getFloat(state)) > 3, "Jumping did not swing the lantern strongly enough");
+        check(Math.abs(((Vec3) direction.get(state)).z) > 0.08, "Jumping did not swing the lantern");
 
         for (int i = 0; i < 80; i++) tick.invoke(state, position, 120f, true);
-        check(Math.abs(pitch.getFloat(state)) < 0.02 && Math.abs(roll.getFloat(state)) < 0.02,
+        check(((Vec3) direction.get(state)).horizontalDistanceSqr() < 1.0e-7,
                 "Lantern did not settle after stopping");
         tick.invoke(state, position, 170f, true);
-        check(Math.abs(roll.getFloat(state)) > 4.5, "Turning at rest did not swing the lantern strongly enough");
+        check(Math.abs(((Vec3) direction.get(state)).x) > 0.08, "Turning at rest did not swing the lantern");
         tick.invoke(state, position.add(20, 0, 0), 170f, true);
-        check(pitch.getFloat(state) == 0 && roll.getFloat(state) == 0, "Teleport left a swing impulse");
+        check(((Vec3) direction.get(state)).y == -1, "Teleport left a swing impulse");
+
         var falling = constructor.newInstance();
         var fallPosition = new Vec3(0, 100, 0);
         tick.invoke(falling, fallPosition, 0f, false);
@@ -169,16 +168,20 @@ public final class LanternChecks {
             fallPosition = fallPosition.add(0, -0.65, 0);
             tick.invoke(falling, fallPosition, 0f, false);
         }
-        check(roll.getFloat(falling) > 12, "Lantern did not stay raised during steady descent");
-        fallPosition = fallPosition.add(0, -2, 0);
-        tick.invoke(falling, fallPosition, 0f, false);
-        check(roll.getFloat(falling) > 12, "Fast descent reset the lantern like a teleport");
-        float raised = roll.getFloat(falling);
-        for (int i = 0; i < 8; i++) tick.invoke(falling, fallPosition, 0f, true);
-        check(roll.getFloat(falling) < raised / 2, "Lantern did not drop back after landing");
+        Vec3 fallingPose = (Vec3) direction.get(falling);
+        check(fallingPose.z < -0.5 && fallingPose.y > -0.85 && Math.abs(fallingPose.x) < 0.005,
+                "Steady descent did not move the lantern backward and up");
+        for (int i = 0; i < 16; i++) {
+            fallPosition = fallPosition.add(0, -2, 0);
+            tick.invoke(falling, fallPosition, 0f, false);
+        }
+        Vec3 fasterPose = (Vec3) direction.get(falling);
+        check(fasterPose.y > fallingPose.y + 0.10, "Faster descent did not lift the lantern farther");
+        check(Math.abs(fasterPose.lengthSqr() - 1) < 1.0e-6, "Swing changed the hinge length");
         for (int i = 0; i < 80; i++) tick.invoke(falling, fallPosition, 0f, true);
-        check(Math.abs(roll.getFloat(falling)) < 0.02, "Lantern did not settle after landing");
-        System.out.println("PASS: lantern swing reacts to movement, rises on descent, and settles after landing.");
+        check(((Vec3) direction.get(falling)).horizontalDistanceSqr() < 1.0e-7,
+                "Lantern did not settle after landing");
+        System.out.println("PASS: fixed-length lantern swing reacts to movement, lifts backward during falls, and settles after landing.");
     }
 
     private static void checkLanternOptionsFactory() throws Exception {

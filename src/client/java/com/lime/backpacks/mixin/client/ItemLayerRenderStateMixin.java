@@ -7,8 +7,9 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,10 +41,10 @@ abstract class ItemLayerRenderStateMixin {
         float x = (pose.netherite() ? 13.8f : 13.58f) / 16;
         float y = (pose.netherite() ? 12.082f : 12.45f) / 16;
         float z = (pose.netherite() ? 5.949f : 6.031f) / 16;
-        Matrix4f swing = new Matrix4f().translate(x, y, z)
-                .rotateZ(pose.roll() * Mth.DEG_TO_RAD)
-                .rotateX(pose.pitch() * Mth.DEG_TO_RAD)
-                .translate(-x, -y, -z);
+        Vec3 direction = pose.direction();
+        var rotation = new Quaternionf().rotationTo(0, -1, 0,
+                (float) direction.x, (float) direction.y, (float) direction.z);
+        Matrix4f swing = new Matrix4f().translate(x, y, z).rotate(rotation).translate(-x, -y, -z);
         var moved = new ArrayList<BakedQuad>(quads.all().size());
         for (BakedQuad quad : quads.all()) {
             Identifier sprite = quad.materialInfo().sprite().contents().name();
