@@ -24,6 +24,9 @@
 		"client": [
 			"com.lime.backpacks.client.LimesBackpacksClient"
 		],
+		"modmenu": [
+			"com.lime.backpacks.client.BackpackModMenu"
+		],
 		"lambdynlights:initializer": [
 			"com.lime.backpacks.client.lighting.BackpackDynamicLights"
 		]

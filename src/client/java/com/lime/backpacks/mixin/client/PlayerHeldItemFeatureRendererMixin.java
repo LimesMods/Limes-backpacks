@@ -2,6 +2,7 @@ package com.lime.backpacks.mixin.client;
 
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.ModItems;
+import com.lime.backpacks.client.LanternSwingRenderState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -26,6 +27,17 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
     @Unique
     private final ItemRenderState limesbackpacks$lanternGlow = new ItemRenderState();
 
+    @Inject(method = "renderItem", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/render/item/ItemRenderState;render(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;III)V"),
+            require = 1)
+    private void limesbackpacks$prepareLanternGlow(
+            ArmedEntityRenderState renderState, ItemRenderState itemRenderState, ItemStack stack,
+            net.minecraft.util.Arm arm, MatrixStack matrices,
+            OrderedRenderCommandQueue renderQueue, int light, CallbackInfo ci) {
+        ((LanternSwingRenderState) itemRenderState).limesbackpacks$setReplaceDarkLanternFaces(
+                BackpackLantern.isEnabled(stack));
+    }
+
     @Inject(
             method = "renderItem",
             at = @At(value = "INVOKE",
@@ -42,7 +54,9 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
             OrderedRenderCommandQueue renderQueue,
             int light,
             CallbackInfo ci) {
-        if (!BackpackLantern.hasLantern(stack) || !BackpackLantern.isEnabled(stack)) return;
+        var base = (LanternSwingRenderState) itemRenderState;
+        base.limesbackpacks$setReplaceDarkLanternFaces(false);
+        if (!BackpackLantern.isEnabled(stack)) return;
 
         Identifier model = lanternModel(stack);
         if (model == null) return;
@@ -60,6 +74,8 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
                 null,
                 0
         );
+        ((LanternSwingRenderState) limesbackpacks$lanternGlow).limesbackpacks$setLanternPose(
+                base.limesbackpacks$getLanternPose());
         limesbackpacks$lanternGlow.render(
                 matrices, renderQueue,
                 net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE,

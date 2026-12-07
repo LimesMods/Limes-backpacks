@@ -3,6 +3,8 @@ package com.lime.backpacks.mixin.client;
 import com.lime.backpacks.QuiverAmmo;
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.QuiverUser;
+import com.lime.backpacks.client.LanternSwing;
+import com.lime.backpacks.client.LanternSwingRenderState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -15,10 +17,22 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ItemModelManager.class)
 public abstract class QuiverItemModelMixin {
+    @Inject(method = "clearAndUpdate", at = @At("TAIL"), require = 1)
+    private void limesbackpacks$setLanternPose(ItemRenderState state, ItemStack stack, ItemDisplayContext display,
+                                             World world, HeldItemContext owner, int seed, CallbackInfo ci) {
+        var lanternState = (LanternSwingRenderState) state;
+        lanternState.limesbackpacks$setLanternPose(LanternSwing.forItem(stack, display, owner));
+        Identifier model = stack.get(DataComponentTypes.ITEM_MODEL);
+        lanternState.limesbackpacks$setReplaceDarkLanternFaces(BackpackLantern.isEnabled(stack)
+                && model != null && model.getNamespace().equals("limesbackpacks") && model.getPath().endsWith("_unlit"));
+    }
+
     @ModifyVariable(method = "update", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1)
     private ItemStack limesbackpacks$chooseQuiver(ItemStack stack, ItemRenderState state, ItemStack original,
                                                ItemDisplayContext display, World world, HeldItemContext context, int seed) {

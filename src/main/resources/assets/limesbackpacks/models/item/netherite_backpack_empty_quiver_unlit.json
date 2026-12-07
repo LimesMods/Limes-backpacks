@@ -4011,42 +4011,6 @@
             15
           ],
           "texture": "#lantern"
-        },
-        "north": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
-          ],
-          "texture": "#lantern"
-        },
-        "south": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
-          ],
-          "texture": "#lantern"
-        },
-        "east": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
-          ],
-          "texture": "#lantern"
-        },
-        "west": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
-          ],
-          "texture": "#lantern"
         }
       },
       "name": "vanilla_lantern_0"
@@ -4069,42 +4033,6 @@
             10,
             1,
             14
-          ],
-          "texture": "#lantern"
-        },
-        "north": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
-          ],
-          "texture": "#lantern"
-        },
-        "south": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
-          ],
-          "texture": "#lantern"
-        },
-        "east": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
-          ],
-          "texture": "#lantern"
-        },
-        "west": {
-          "uv": [
-            6,
-            9,
-            0,
-            15
           ],
           "texture": "#lantern"
         }
@@ -7583,12 +7511,12 @@
       "from": [
         12.88,
         7.482,
-        4.566
+        4.569
       ],
       "to": [
         14.72,
         9.782,
-        4.566
+        4.569
       ],
       "shade": true,
       "faces": {
@@ -7599,7 +7527,8 @@
             0,
             16,
             16
-          ]
+          ],
+          "tintindex": 31
         }
       }
     },
@@ -7608,12 +7537,12 @@
       "from": [
         12.88,
         7.482,
-        7.332
+        7.329
       ],
       "to": [
         14.72,
         9.782,
-        7.332
+        7.329
       ],
       "shade": true,
       "faces": {
@@ -7624,19 +7553,20 @@
             0,
             16,
             16
-          ]
+          ],
+          "tintindex": 31
         }
       }
     },
     {
       "name": "lantern_unlit_west",
       "from": [
-        15.183,
+        15.18,
         7.482,
         5.029
       ],
       "to": [
-        15.183,
+        15.18,
         9.782,
         6.869
       ],
@@ -7649,19 +7579,20 @@
             0,
             16,
             16
-          ]
+          ],
+          "tintindex": 31
         }
       }
     },
     {
       "name": "lantern_unlit_east",
       "from": [
-        12.417,
+        12.42,
         7.482,
         5.029
       ],
       "to": [
-        12.417,
+        12.42,
         9.782,
         6.869
       ],
@@ -7674,7 +7605,424 @@
             0,
             16,
             16
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_north_near",
+      "from": [
+        12.42,
+        7.482,
+        4.569
+      ],
+      "to": [
+        12.88,
+        9.782,
+        4.569
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            10,
+            1,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_north_far",
+      "from": [
+        14.72,
+        7.482,
+        4.569
+      ],
+      "to": [
+        15.18,
+        9.782,
+        4.569
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            5,
+            10,
+            6,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_south_near",
+      "from": [
+        12.42,
+        7.482,
+        7.329
+      ],
+      "to": [
+        12.88,
+        9.782,
+        7.329
+      ],
+      "shade": true,
+      "faces": {
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            10,
+            1,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_south_far",
+      "from": [
+        14.72,
+        7.482,
+        7.329
+      ],
+      "to": [
+        15.18,
+        9.782,
+        7.329
+      ],
+      "shade": true,
+      "faces": {
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            5,
+            10,
+            6,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_west_near",
+      "from": [
+        12.42,
+        7.482,
+        4.569
+      ],
+      "to": [
+        12.42,
+        9.782,
+        5.029
+      ],
+      "shade": true,
+      "faces": {
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            10,
+            1,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_west_far",
+      "from": [
+        12.42,
+        7.482,
+        6.869
+      ],
+      "to": [
+        12.42,
+        9.782,
+        7.329
+      ],
+      "shade": true,
+      "faces": {
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            5,
+            10,
+            6,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_east_near",
+      "from": [
+        15.18,
+        7.482,
+        4.569
+      ],
+      "to": [
+        15.18,
+        9.782,
+        5.029
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            0,
+            10,
+            1,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_strip_east_far",
+      "from": [
+        15.18,
+        7.482,
+        6.869
+      ],
+      "to": [
+        15.18,
+        9.782,
+        7.329
+      ],
+      "shade": true,
+      "faces": {
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            5,
+            10,
+            6,
+            14
+          ],
+          "tintindex": 31
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_body_upper",
+      "from": [
+        12.42,
+        9.782,
+        4.569
+      ],
+      "to": [
+        15.18,
+        10.242,
+        7.329
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            10
           ]
+        },
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            10
+          ]
+        },
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_body_lower",
+      "from": [
+        12.42,
+        7.022,
+        4.569
+      ],
+      "to": [
+        15.18,
+        7.482,
+        7.329
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            14,
+            0,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            14,
+            0,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            14,
+            0,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            14,
+            0,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_cap_upper",
+      "from": [
+        12.88,
+        10.702,
+        5.029
+      ],
+      "to": [
+        14.72,
+        11.162,
+        6.869
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            9,
+            0,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "name": "lantern_frame_cap_dark_band",
+      "from": [
+        12.88,
+        10.242,
+        5.029
+      ],
+      "to": [
+        14.72,
+        10.702,
+        6.869
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            12,
+            0,
+            15
+          ],
+          "tintindex": 31
+        },
+        "south": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            12,
+            0,
+            15
+          ],
+          "tintindex": 31
+        },
+        "east": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            12,
+            0,
+            15
+          ],
+          "tintindex": 31
+        },
+        "west": {
+          "texture": "#lantern",
+          "uv": [
+            6,
+            12,
+            0,
+            15
+          ],
+          "tintindex": 31
         }
       }
     }
