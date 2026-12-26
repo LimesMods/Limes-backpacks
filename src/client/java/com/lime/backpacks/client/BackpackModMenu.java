@@ -36,7 +36,13 @@ public final class BackpackModMenu implements ModMenuApi {
         @Override
         protected void init() {
             int left = (width - OPTIONS_WIDTH) / 2;
-            int firstRow = height / 2 - 36;
+            int firstRow = height / 2 - 49;
+            var hide = addRenderableWidget(CycleButton.onOffBuilder(BackpackClientOptions.hideWornBackpack())
+                    .create(left, firstRow, OPTIONS_WIDTH, 20,
+                            Component.translatable("options.limesbackpacks.hide_worn"),
+                            (button, hidden) -> BackpackClientOptions.setHideWornBackpack(hidden)));
+            hide.setTooltip(Tooltip.create(Component.translatable("options.limesbackpacks.hide_worn_help")));
+            firstRow += 26;
             addRenderableWidget(CycleButton.onOffBuilder(BackpackClientOptions.lanternPhysics())
                     .create(left, firstRow, OPTIONS_WIDTH, 20,
                             Component.translatable("options.limesbackpacks.lantern_physics"),
