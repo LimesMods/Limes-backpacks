@@ -2,7 +2,7 @@
 	"required": true,
 	"package": "com.lime.backpacks.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"mixins": ["PlayerQuiverMixin", "RangedWeaponQuiverMixin"],
+	"mixins": ["CraftingInputMixin", "PlayerQuiverMixin", "RangedWeaponQuiverMixin"],
 	"injectors": {
 		"defaultRequire": 0
 	}
