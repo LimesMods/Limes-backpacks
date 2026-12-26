@@ -3,6 +3,7 @@ package com.lime.backpacks.mixin.client;
 import com.lime.backpacks.QuiverAmmo;
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.QuiverUser;
+import com.lime.backpacks.client.BackpackTints;
 import com.lime.backpacks.client.LanternSwing;
 import com.lime.backpacks.client.LanternSwingRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -36,6 +37,11 @@ public abstract class QuiverItemModelMixin {
     @ModifyVariable(method = "appendItemLayers", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1)
     private ItemStack limesbackpacks$chooseQuiver(ItemStack stack, ItemStackRenderState state, ItemStack original,
                                                ItemDisplayContext display, Level world, ItemOwner context, int seed) {
+        return BackpackTints.render(limesbackpacks$selectModel(stack, display, context));
+    }
+
+    @Unique
+    private static ItemStack limesbackpacks$selectModel(ItemStack stack, ItemDisplayContext display, ItemOwner context) {
         boolean quiver = QuiverAmmo.isQuiver(stack);
         Identifier modelOverride = stack.get(DataComponents.ITEM_MODEL);
         // Worn and placed renderers can select the dark base and draw the lit details separately.

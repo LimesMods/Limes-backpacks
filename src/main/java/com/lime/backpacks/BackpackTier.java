@@ -20,5 +20,9 @@ public enum BackpackTier {
 
     public String getId() { return id; }
     public int getSlotCount() { return slotCount; }
+    public boolean hasSleepingBag() {
+        return this == GOLD || this == DIAMOND || this == NETHERITE;
+    }
+
     public int getRows() { return rows; }
 }

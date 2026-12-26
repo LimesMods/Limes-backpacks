@@ -112,3 +112,25 @@ tasks.register('verifyQuiver', JavaExec) {
 	workingDir layout.buildDirectory.dir('quiver-verification').get().asFile
 	doFirst { workingDir.mkdirs() }
 }
+
+// Generate only the combinations of parts each model supports. All sixteen
+// colours share each neutral texture and use vanilla item tint sources.
+sourceSets {
+    dyeModels
+}
+dependencies {
+    dyeModelsImplementation('com.google.code.gson:gson:2.14.0') { transitive = false }
+}
+def dyeOutput = layout.buildDirectory.dir('generated/dyedBackpacks')
+tasks.register('generateDyeModels', JavaExec) {
+    classpath = sourceSets.dyeModels.runtimeClasspath
+    mainClass = 'DyeModels'
+    def assets = file('src/main/resources/assets/limesbackpacks')
+    inputs.dir assets
+    outputs.dir dyeOutput
+    args assets.absolutePath, dyeOutput.get().asFile.absolutePath
+}
+processResources {
+    dependsOn 'generateDyeModels'
+    from(dyeOutput)
+}
