@@ -88,6 +88,9 @@ public final class PlacedBackpackChecks {
         }
 
         var diamond = new ItemStack(ModItems.DIAMOND_BACKPACK);
+        var colors = new BackpackColors(1, 6, 0x6eecd2);
+        colors.write(diamond);
+        BackpackLantern.toggle(diamond);
         var diamondItem = (BackpackItem) diamond.getItem();
         var inventory = new BackpackInventory(diamond, diamondItem.getTier().getSlotCount());
         var name = Text.literal("Trail Pack");
@@ -117,6 +120,7 @@ public final class PlacedBackpackChecks {
                 placed.toInitialChunkDataNbt(registries)));
         check(netheriteItem.createScreenFactory(restored.getBackpack(), restored).getDisplayName().equals(name),
                 "Placed and reloaded backpack lost its custom inventory title");
+        check(colors.equals(BackpackColors.read(restored.getBackpack())) && !BackpackLantern.isEnabled(restored.getBackpack()), "Upgrade or reload lost dyes or lantern state");
         check(restored.getStack(53).isOf(Items.DIAMOND) && restored.getStack(53).getCount() == 7,
                 "Placed and reloaded backpack lost its contents");
 

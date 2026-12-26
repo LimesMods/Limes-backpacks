@@ -55,6 +55,10 @@ public class BackpackUpgradeRecipe implements CraftingRecipe {
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getStackInSlot(i);
             if (stack.getItem() instanceof BackpackItem) {
+                var colors = BackpackColors.read(stack);
+                if (colors.mask() != 0) colors.write(result);
+                if (BackpackLantern.hasLantern(stack) && !BackpackLantern.isEnabled(stack)
+                        && BackpackLantern.isEnabled(result)) BackpackLantern.toggle(result);
                 ContainerComponent container = stack.get(DataComponentTypes.CONTAINER);
                 if (container != null) {
                     result.set(DataComponentTypes.CONTAINER, container);

@@ -9,6 +9,8 @@ public class ModRecipes {
     public static RecipeSerializer<BackpackUpgradeRecipe> BACKPACK_UPGRADE;
 
     public static void register() {
+        Registry.register(Registries.RECIPE_SERIALIZER,
+                Identifier.of("limesbackpacks", "backpack_dye"), BackpackDyeRecipe.SERIALIZER);
         BACKPACK_UPGRADE = Registry.register(
                 Registries.RECIPE_SERIALIZER,
                 Identifier.of("limesbackpacks", "backpack_upgrade"),

@@ -1,6 +1,7 @@
 package com.lime.backpacks.mixin.client;
 
 import com.lime.backpacks.QuiverAmmo;
+import com.lime.backpacks.client.BackpackTints;
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.QuiverUser;
 import com.lime.backpacks.client.LanternSwing;
@@ -36,6 +37,11 @@ public abstract class QuiverItemModelMixin {
     @ModifyVariable(method = "update", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1)
     private ItemStack limesbackpacks$chooseQuiver(ItemStack stack, ItemRenderState state, ItemStack original,
                                                ItemDisplayContext display, World world, HeldItemContext context, int seed) {
+        return BackpackTints.render(limesbackpacks$selectModel(stack, display, context));
+    }
+
+    @org.spongepowered.asm.mixin.Unique
+    private ItemStack limesbackpacks$selectModel(ItemStack stack, ItemDisplayContext display, HeldItemContext context) {
         Identifier explicitModel = stack.get(DataComponentTypes.ITEM_MODEL);
         if (explicitModel != null && explicitModel.getNamespace().equals("limesbackpacks")
                 && (explicitModel.getPath().equals("netherite_backpack_unlit")
