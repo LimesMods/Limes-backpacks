@@ -16,6 +16,7 @@ public class LimesBackpacks implements ModInitializer {
         ModItemGroups.register();
         ModRecipes.register();
         ModScreenHandlers.register();
+        BackpackVisibility.register();
         UseBlockCallback.EVENT.register(BackpackPlacement::onUseBlock);
         if (FabricLoader.getInstance().isModLoaded("trinkets")) BackpackEquipSounds.register();
 
