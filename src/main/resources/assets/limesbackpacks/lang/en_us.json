@@ -1,5 +1,7 @@
 {
   "options.limesbackpacks.title": "Lime's Backpacks",
+  "options.limesbackpacks.hide_worn": "Hide worn backpack",
+  "options.limesbackpacks.hide_worn_help": "Hide your backpack and lantern while wearing them. Lantern light stays on if enabled. Other players see your choice on supported servers.",
   "options.limesbackpacks.lantern_physics": "Lantern physics",
   "options.limesbackpacks.keybind": "%1$s: %2$s",
   "options.limesbackpacks.keybind_listening": "Press a key or click",

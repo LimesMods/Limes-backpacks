@@ -30,6 +30,7 @@ public final class LanternChecks {
         }
         check(BackpackLantern.hasLantern(new ItemStack(ModItems.DIAMOND_BACKPACK)), "Diamond not lit");
         check(BackpackLantern.hasLantern(new ItemStack(ModItems.NETHERITE_BACKPACK)), "Netherite not lit");
+        VisibilityChecks.run();
         checkPerBackpackState();
         checkCarriedShaderLight();
         checkShaderMaterialIsolation();

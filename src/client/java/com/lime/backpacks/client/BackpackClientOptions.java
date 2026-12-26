@@ -12,6 +12,7 @@ final class BackpackClientOptions {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("limesbackpacks-client.properties");
     private static final String LANTERN_PHYSICS = "lanternPhysics";
+    private static final String HIDE_WORN = "hideWornBackpack";
     private static final Properties OPTIONS = load();
 
     private BackpackClientOptions() {}
@@ -21,7 +22,19 @@ final class BackpackClientOptions {
     }
 
     static void setLanternPhysics(boolean enabled) {
-        OPTIONS.setProperty(LANTERN_PHYSICS, Boolean.toString(enabled));
+        save(LANTERN_PHYSICS, enabled);
+    }
+
+    static boolean hideWornBackpack() {
+        return Boolean.parseBoolean(OPTIONS.getProperty(HIDE_WORN));
+    }
+
+    static void setHideWornBackpack(boolean hidden) {
+        save(HIDE_WORN, hidden);
+    }
+
+    private static void save(String key, boolean enabled) {
+        OPTIONS.setProperty(key, Boolean.toString(enabled));
         try {
             Files.createDirectories(FILE.getParent());
             try (var writer = Files.newBufferedWriter(FILE)) {
