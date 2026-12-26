@@ -3,6 +3,7 @@ package com.lime.backpacks.client;
 import com.lime.backpacks.BackpackItem;
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.BackpackTier;
+import com.lime.backpacks.BackpackVisibility;
 import com.lime.backpacks.ModItems;
 import com.lime.backpacks.QuiverAmmo;
 import com.lime.backpacks.QuiverUser;
@@ -46,6 +47,11 @@ public class BackpackRenderer implements TrinketRenderer {
         if (mc.level == null) return;
         var wearer = slotReference.inventory().getAttachment().getEntity();
         Player player = wearer instanceof Player p ? p : null;
+
+        // Only suppress the worn mesh. Dynamic lights already handle off-screen
+        // players, and the shader light uses the equipped stack independently.
+        if (player != null && (player == mc.player
+                ? BackpackClientOptions.hideWornBackpack() : BackpackVisibility.isHidden(player))) return;
 
         // Render the mesh without applying a display transform. This prevents
         // the item-frame-only fixed scale/centering from changing the worn size
