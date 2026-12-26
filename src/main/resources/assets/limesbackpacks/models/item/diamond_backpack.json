@@ -1,6 +1,9 @@
 {
   "parent": "limesbackpacks:item/backpack_hiking",
   "textures": {
+    "canvas": "limesbackpacks:item/canvas_diamond",
+    "rolled": "limesbackpacks:item/rolled_blanket_diamond",
+    "waterskin": "limesbackpacks:item/leather_waterskin_diamond",
     "0": "limesbackpacks:item/hiking_backpack",
     "cloth": "limesbackpacks:item/expedition_soft",
     "legacy": "limesbackpacks:item/diamond_backpack",
@@ -130,60 +133,12 @@
         12.037
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "south": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "east": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "west": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "up": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "down": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        }
+        "north": {"uv":[0.25,0.25,5.75,6.75],"texture":"#canvas"},
+        "south": {"uv":[0.25,0.25,5.75,6.75],"texture":"#canvas"},
+        "east": {"uv":[0.25,0.25,2.75,6.75],"texture":"#canvas"},
+        "west": {"uv":[0.25,0.25,2.75,6.75],"texture":"#canvas"},
+        "up": {"uv":[0.25,0.25,5.75,2.75],"texture":"#canvas"},
+        "down": {"uv":[0.25,0.25,5.75,2.75],"texture":"#canvas"}
       }
     },
     {
@@ -199,60 +154,12 @@
         12.25
       ],
       "faces": {
-        "north": {
-          "uv": [
-            8.25,
-            5.25,
-            8.5,
-            8
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            0,
-            4.75,
-            0.25,
-            7.5
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            0,
-            10.5,
-            1.5,
-            13.25
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            1.75,
-            10.5,
-            3.25,
-            13.25
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            7,
-            5.25,
-            7.25,
-            6.75
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            7.5,
-            5.25,
-            7.75,
-            6.75
-          ],
-          "texture": "#0"
-        }
+        "north": {"uv":[0.25,8.25,1,15],"texture":"#canvas"},
+        "south": {"uv":[0.25,8.25,1,15],"texture":"#canvas"},
+        "east": {"uv":[0.25,8.25,3,15],"texture":"#canvas"},
+        "west": {"uv":[0.25,8.25,3,15],"texture":"#canvas"},
+        "up": {"uv":[0.25,8.25,1,11],"texture":"#canvas"},
+        "down": {"uv":[0.25,8.25,1,11],"texture":"#canvas"}
       }
     },
     {
@@ -268,60 +175,12 @@
         12.25
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0.5,
-            4.75,
-            0.75,
-            7.5
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            1,
-            4.75,
-            1.25,
-            7.5
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            3.5,
-            10.5,
-            5,
-            13.25
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            5.25,
-            13.25,
-            6.75,
-            16
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            3.25,
-            5,
-            3.5,
-            6.5
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            3.75,
-            5,
-            4,
-            6.5
-          ],
-          "texture": "#0"
-        }
+        "north": {"uv":[0.25,8.25,1,15],"texture":"#canvas"},
+        "south": {"uv":[0.25,8.25,1,15],"texture":"#canvas"},
+        "east": {"uv":[0.25,8.25,3,15],"texture":"#canvas"},
+        "west": {"uv":[0.25,8.25,3,15],"texture":"#canvas"},
+        "up": {"uv":[0.25,8.25,1,11],"texture":"#canvas"},
+        "down": {"uv":[0.25,8.25,1,11],"texture":"#canvas"}
       }
     },
     {
@@ -337,60 +196,12 @@
         6.269
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "south": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "east": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "west": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "up": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "down": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        }
+        "north": {"uv":[8.25,0.25,13.25,2],"texture":"#canvas"},
+        "south": {"uv":[8.25,0.25,13.25,2],"texture":"#canvas"},
+        "east": {"uv":[8.25,0.25,9,2],"texture":"#canvas"},
+        "west": {"uv":[8.25,0.25,9,2],"texture":"#canvas"},
+        "up": {"uv":[8.25,0.25,13.25,1],"texture":"#canvas"},
+        "down": {"uv":[8.25,0.25,13.25,1],"texture":"#canvas"}
       }
     },
     {
@@ -545,129 +356,12 @@
         7.965
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0.32,
-            7.936,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "south": {
-          "uv": [
-            0.32,
-            7.936,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "east": {
-          "uv": [
-            0.32,
-            7.936,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "west": {
-          "uv": [
-            0.32,
-            7.936,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "up": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        },
-        "down": {
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ],
-          "texture": "#cloth"
-        }
-      }
-    },
-    {
-      "name": "front_pocket_seam",
-      "from": [
-        4.22,
-        7.09,
-        5.724
-      ],
-      "to": [
-        11.78,
-        7.31,
-        5.874
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            0.64,
-            9.493,
-            0.76,
-            9.613
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            0.64,
-            9.493,
-            0.76,
-            9.613
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            0.64,
-            9.493,
-            0.76,
-            9.613
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            0.64,
-            9.493,
-            0.76,
-            9.613
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            0.64,
-            9.493,
-            0.76,
-            9.613
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            0.64,
-            9.493,
-            0.76,
-            9.613
-          ]
-        }
+        "north": {"uv":[8.25,3.25,13.25,5.25],"texture":"#canvas"},
+        "south": {"uv":[8.25,3.25,13.25,5.25],"texture":"#canvas"},
+        "east": {"uv":[8.25,3.25,9.5,5.25],"texture":"#canvas"},
+        "west": {"uv":[8.25,3.25,9.5,5.25],"texture":"#canvas"},
+        "up": {"uv":[8.25,3.25,13.25,4.5],"texture":"#canvas"},
+        "down": {"uv":[8.25,3.25,13.25,4.5],"texture":"#canvas"}
       }
     },
     {
@@ -683,60 +377,12 @@
         11.8
       ],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        }
+        "north": {"texture":"#canvas","uv":[8.25,6.25,9.25,8.25]},
+        "south": {"texture":"#canvas","uv":[8.25,6.25,9.25,8.25]},
+        "east": {"texture":"#canvas","uv":[8.25,6.25,10.5,8.25]},
+        "west": {"texture":"#canvas","uv":[8.25,6.25,10.5,8.25]},
+        "up": {"texture":"#canvas","uv":[6.25,4,7.25,6.25]},
+        "down": {"texture":"#canvas","uv":[6.25,4,7.25,6.25]}
       }
     },
     {
@@ -752,60 +398,12 @@
         11.8
       ],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            10.24
-          ]
-        }
+        "north": {"texture":"#canvas","uv":[12,6.25,13,6.75]},
+        "south": {"texture":"#canvas","uv":[12,6.25,13,6.75]},
+        "east": {"texture":"#canvas","uv":[12,6.25,14.25,6.75]},
+        "west": {"texture":"#canvas","uv":[12,6.25,14.25,6.75]},
+        "up": {"texture":"#canvas","uv":[6.25,0.75,7.25,3]},
+        "down": {"texture":"#canvas","uv":[6.25,0.75,7.25,3]}
       }
     },
     {
@@ -1086,3120 +684,368 @@
       }
     },
     {
-      "name": "flask_body",
-      "from": [
-        12.265,
-        6.435,
-        8.294
-      ],
-      "to": [
-        13.846,
-        8.31,
-        11.524
-      ],
+      "name": "waterskin_base",
+      "from": [12.524,6.183,8.696],
+      "to": [13.976,6.628,11.122],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "south": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "west": {"texture":"#waterskin","uv":[2,12,8,13]},
+        "east": {"texture":"#waterskin","uv":[2,12,8,13]},
+        "down": {"texture":"#waterskin","rotation":90,"uv":[2,0,8,4]}
       }
     },
     {
-      "name": "flask_round_base",
-      "from": [
-        12.409,
-        6.183,
-        8.568
-      ],
-      "to": [
-        13.703,
-        6.47,
-        11.25
-      ],
+      "name": "waterskin_lower",
+      "from": [12.524,6.628,8.292],
+      "to": [13.976,7.073,11.526],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "south": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "west": {"texture":"#waterskin","uv":[1,11,9,12]},
+        "east": {"texture":"#waterskin","uv":[1,11,9,12]},
+        "down": {"texture":"#waterskin","rotation":90,"uv":[1,0,9,4]}
       }
     },
     {
-      "name": "flask_waist",
-      "from": [
-        12.438,
-        8.253,
-        8.543
-      ],
-      "to": [
-        13.674,
-        8.828,
-        11.275
-      ],
+      "name": "waterskin_belly",
+      "from": [12.524,7.073,7.887],
+      "to": [13.976,7.963,11.931],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,0,15,2]},
+        "south": {"texture":"#waterskin","uv":[11,0,15,2]},
+        "west": {"texture":"#waterskin","uv":[0,9,1E+1,11]},
+        "east": {"texture":"#waterskin","uv":[0,9,1E+1,11]},
+        "down": {"texture":"#waterskin","rotation":90,"uv":[0,0,1E+1,4]}
       }
     },
     {
-      "name": "flask_shoulders",
-      "from": [
-        12.265,
-        8.77,
-        8.419
-      ],
-      "to": [
-        13.846,
-        10.208,
-        11.399
-      ],
+      "name": "waterskin_belt",
+      "from": [12.414,7.963,7.798],
+      "to": [14.086,8.407,12.02],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[0,14,4,15]},
+        "south": {"texture":"#waterskin","uv":[0,14,4,15]},
+        "west": {"texture":"#waterskin","uv":[0,14,1E+1,15]},
+        "east": {"texture":"#waterskin","uv":[0,14,1E+1,15]},
+        "up": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "down": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "flask_top",
-      "from": [
-        12.409,
-        10.15,
-        8.73
-      ],
-      "to": [
-        13.703,
-        10.437,
-        11.089
-      ],
+      "name": "waterskin_belly_top",
+      "from": [12.524,8.407,7.887],
+      "to": [13.976,8.852,11.931],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            4.32,
-            11.093,
-            7.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "south": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "west": {"texture":"#waterskin","uv":[0,7,1E+1,8]},
+        "east": {"texture":"#waterskin","uv":[0,7,1E+1,8]},
+        "up": {"texture":"#waterskin","rotation":90,"uv":[0,0,1E+1,4]}
       }
     },
     {
-      "name": "flask_cork",
-      "from": [
-        12.696,
-        10.38,
-        9.536
-      ],
-      "to": [
-        13.415,
-        10.897,
-        10.282
-      ],
+      "name": "waterskin_upper",
+      "from": [12.524,8.852,8.292],
+      "to": [13.976,9.297,11.526],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "south": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "west": {"texture":"#waterskin","uv":[1,6,9,7]},
+        "east": {"texture":"#waterskin","uv":[1,6,9,7]},
+        "up": {"texture":"#waterskin","rotation":90,"uv":[1,0,9,4]}
       }
     },
     {
-      "name": "flask_mount",
-      "from": [
-        12.121,
-        6.93,
-        9.599
-      ],
-      "to": [
-        12.495,
-        7.62,
-        10.22
-      ],
+      "name": "waterskin_shoulder",
+      "from": [12.524,9.297,8.696],
+      "to": [13.976,9.742,11.122],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "south": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "west": {"texture":"#waterskin","uv":[2,5,8,6]},
+        "east": {"texture":"#waterskin","uv":[2,5,8,6]},
+        "up": {"texture":"#waterskin","rotation":90,"uv":[2,0,8,4]}
       }
     },
     {
-      "name": "flask_hanger",
-      "from": [
-        12.121,
-        9.518,
-        9.599
-      ],
-      "to": [
-        12.495,
-        10.093,
-        10.22
-      ],
+      "name": "waterskin_taper",
+      "from": [12.524,9.742,9.1],
+      "to": [13.976,10.187,10.718],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "south": {"texture":"#waterskin","uv":[11,0,15,1]},
+        "west": {"texture":"#waterskin","uv":[3,4,7,5]},
+        "east": {"texture":"#waterskin","uv":[3,4,7,5]},
+        "up": {"texture":"#waterskin","rotation":90,"uv":[3,0,7,4]}
       }
     },
     {
-      "name": "sleeping_bag_core",
-      "from": [
-        2.62,
-        14.264,
-        5.945
-      ],
-      "to": [
-        13.38,
-        16.639,
-        9.695
-      ],
+      "name": "waterskin_neck",
+      "from": [12.634,10.187,9.383],
+      "to": [13.591,10.854,10.435],
       "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        }
+        "north": {"texture":"#waterskin","uv":[11,2,13,4]},
+        "south": {"texture":"#waterskin","uv":[11,2,13,4]},
+        "west": {"texture":"#waterskin","uv":[11,2,14,4]},
+        "east": {"texture":"#waterskin","uv":[11,2,14,4]}
       }
     },
     {
-      "name": "sleeping_bag_top",
-      "from": [
-        2.62,
-        16.639,
-        6.57
-      ],
-      "to": [
-        13.38,
-        17.201,
-        9.07
-      ],
+      "name": "waterskin_collar",
+      "from": [12.579,10.854,9.282],
+      "to": [13.679,11.344,10.536],
       "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            0.64,
-            1.28,
-            15.36,
-            7.36
-          ],
-          "rotation": 180
-        }
+        "north": {"texture":"#waterskin","uv":[11,8,14,9]},
+        "south": {"texture":"#waterskin","uv":[11,8,14,9]},
+        "west": {"texture":"#waterskin","uv":[11,8,14,9]},
+        "east": {"texture":"#waterskin","uv":[11,8,14,9]},
+        "up": {"texture":"#waterskin","uv":[11,8,14,11]},
+        "down": {"texture":"#waterskin","uv":[11,8,14,11]}
       }
     },
     {
-      "name": "sleeping_bag_bottom",
-      "from": [
-        2.62,
-        13.701,
-        6.57
-      ],
-      "to": [
-        13.38,
-        14.264,
-        9.07
-      ],
+      "name": "waterskin_stopper",
+      "from": [12.722,11.344,9.464],
+      "to": [13.536,11.966,10.354],
       "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[11,6,13,7]},
+        "south": {"texture":"#waterskin","uv":[11,6,13,7]},
+        "west": {"texture":"#waterskin","uv":[11,6,13,7]},
+        "east": {"texture":"#waterskin","uv":[11,6,13,7]},
+        "up": {"texture":"#waterskin","uv":[11,6,13,8]}
       }
     },
     {
-      "name": "bedroll_end_rim_2.56",
-      "from": [
-        2.56,
-        14.514,
-        6.445
-      ],
-      "to": [
-        2.62,
-        16.389,
-        9.195
-      ],
+      "name": "waterskin_tether_cork",
+      "from": [13.03,11.544,10.354],
+      "to": [13.206,11.726,10.871],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "east": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "up": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "down": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_end_cloth_2.56",
-      "from": [
-        2.54,
-        14.826,
-        6.82
-      ],
-      "to": [
-        2.65,
-        16.076,
-        8.82
-      ],
+      "name": "waterskin_tether_bend",
+      "from": [13.03,11.361,10.706],
+      "to": [13.206,11.544,11.037],
       "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "east": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "up": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "down": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_end_fold_2.56",
-      "from": [
-        2.52,
-        15.301,
-        7.257
-      ],
-      "to": [
-        2.67,
-        15.601,
-        8.382
-      ],
+      "name": "waterskin_tether_corner",
+      "from": [13.03,11.179,10.871],
+      "to": [13.206,11.361,11.203],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "east": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "up": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "down": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_end_rim_13.38",
-      "from": [
-        13.38,
-        14.514,
-        6.445
-      ],
-      "to": [
-        13.44,
-        16.389,
-        9.195
-      ],
+      "name": "waterskin_tether_drop",
+      "from": [13.03,10.552,11.037],
+      "to": [13.206,11.179,11.203],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "east": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_end_cloth_13.38",
-      "from": [
-        13.36,
-        14.826,
-        6.82
-      ],
-      "to": [
-        13.47,
-        16.076,
-        8.82
-      ],
+      "name": "waterskin_tether_bottom",
+      "from": [13.03,10.369,10.629],
+      "to": [13.206,10.552,11.203],
       "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            8.64,
-            4.64,
-            15.36,
-            7.36
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "east": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "up": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "down": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_end_fold_13.38",
-      "from": [
-        13.34,
-        15.301,
-        7.257
-      ],
-      "to": [
-        13.49,
-        15.601,
-        8.382
-      ],
+      "name": "waterskin_tether_return",
+      "from": [13.03,10.552,10.629],
+      "to": [13.206,10.957,10.794],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "east": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_0",
-      "from": [
-        4.62,
-        16.563,
-        6.495
-      ],
-      "to": [
-        5.22,
-        17.276,
-        6.645
-      ],
+      "name": "waterskin_tether_collar",
+      "from": [13.03,10.957,10.536],
+      "to": [13.206,11.139,10.794],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "east": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "up": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "down": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_1",
-      "from": [
-        4.62,
-        16.563,
-        5.87
-      ],
-      "to": [
-        5.22,
-        16.714,
-        6.645
-      ],
+      "name": "waterskin_neck_anchor",
+      "from": [12.381,10.899,9.666],
+      "to": [12.579,11.255,10.152],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "south": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "west": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "up": {"texture":"#waterskin","uv":[12,4,13,5]},
+        "down": {"texture":"#waterskin","uv":[12,4,13,5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_2",
-      "from": [
-        4.62,
-        14.189,
-        5.87
-      ],
-      "to": [
-        5.22,
-        16.714,
-        6.02
-      ],
+      "name": "sleeping_bag_roll_0",
+      "from": [2.53,16.813,6.362],
+      "to": [13.47,17.202,9.278],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[0.5,0.5,13.5,1.0]},
+        "south": {"texture":"#rolled","uv":[0.5,0.5,13.5,1.0]},
+        "east": {"texture":"#rolled","uv":[1.0,6.0,4.5,6.5]},
+        "west": {"texture":"#rolled","uv":[1.0,6.0,4.5,6.5]},
+        "up": {"texture":"#rolled","uv":[0.5,12.0,13.5,15.5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_3",
-      "from": [
-        4.62,
-        14.189,
-        5.87
-      ],
-      "to": [
-        5.22,
-        14.339,
-        6.645
-      ],
+      "name": "sleeping_bag_roll_1",
+      "from": [2.53,14.09,5.945],
+      "to": [13.47,16.813,9.695],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[0.5,1.0,13.5,4.5]},
+        "south": {"texture":"#rolled","uv":[0.5,1.0,13.5,4.5]},
+        "east": {"texture":"#rolled","uv":[0.5,6.5,5.0,10.0]},
+        "west": {"texture":"#rolled","uv":[0.5,6.5,5.0,10.0]},
+        "up": {"texture":"#rolled","uv":[0.5,11.5,13.5,16.0]},
+        "down": {"texture":"#rolled","uv":[0.5,11.5,13.5,16.0]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_4",
-      "from": [
-        4.62,
-        13.626,
-        6.495
-      ],
-      "to": [
-        5.22,
-        14.339,
-        6.645
-      ],
+      "name": "sleeping_bag_roll_8",
+      "from": [2.53,13.702,6.362],
+      "to": [13.47,14.09,9.278],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[0.5,4.5,13.5,5.0]},
+        "south": {"texture":"#rolled","uv":[0.5,4.5,13.5,5.0]},
+        "east": {"texture":"#rolled","uv":[1.0,10.0,4.5,10.5]},
+        "west": {"texture":"#rolled","uv":[1.0,10.0,4.5,10.5]},
+        "down": {"texture":"#rolled","uv":[0.5,12.0,13.5,15.5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_5",
-      "from": [
-        4.62,
-        13.626,
-        6.495
-      ],
-      "to": [
-        5.22,
-        13.776,
-        9.145
-      ],
+      "name": "bedroll_tie_band_0_0",
+      "from": [4.5,16.918,6.257],
+      "to": [5.34,17.307,9.383],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[6.0,6.0,7.0,6.5]},
+        "south": {"texture":"#rolled","uv":[6.0,6.0,7.0,6.5]},
+        "east": {"texture":"#rolled","uv":[6.0,6.0,6.5,6.5]},
+        "west": {"texture":"#rolled","uv":[6.0,6.0,6.5,6.5]},
+        "up": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_6",
-      "from": [
-        4.62,
-        13.626,
-        8.995
-      ],
-      "to": [
-        5.22,
-        14.339,
-        9.145
-      ],
+      "name": "bedroll_tie_band_0_1",
+      "from": [4.5,13.985,5.84],
+      "to": [5.34,16.918,9.8],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]},
+        "south": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]},
+        "east": {"texture":"#rolled","uv":[6.0,6.5,6.5,10.0]},
+        "west": {"texture":"#rolled","uv":[6.0,6.5,6.5,10.0]},
+        "up": {"texture":"#rolled","uv":[6.0,6.0,7.0,10.5]},
+        "down": {"texture":"#rolled","uv":[6.0,6.0,7.0,10.5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_4.62_7",
-      "from": [
-        4.62,
-        14.189,
-        8.995
-      ],
-      "to": [
-        5.22,
-        14.339,
-        9.77
-      ],
+      "name": "bedroll_tie_band_0_8",
+      "from": [4.5,13.596,6.257],
+      "to": [5.34,13.985,9.383],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_4.62_8",
-      "from": [
-        4.62,
-        14.189,
-        9.62
-      ],
-      "to": [
-        5.22,
-        16.714,
-        9.77
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_4.62_9",
-      "from": [
-        4.62,
-        16.563,
-        8.995
-      ],
-      "to": [
-        5.22,
-        16.714,
-        9.77
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_4.62_10",
-      "from": [
-        4.62,
-        16.563,
-        8.995
-      ],
-      "to": [
-        5.22,
-        17.276,
-        9.145
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_4.62_11",
-      "from": [
-        4.62,
-        17.126,
-        6.495
-      ],
-      "to": [
-        5.22,
-        17.276,
-        9.145
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_anchor_4.62",
-      "from": [
-        4.62,
-        13.451,
-        9.62
-      ],
-      "to": [
-        5.22,
-        14.389,
-        9.77
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[6.0,10.0,7.0,10.5]},
+        "south": {"texture":"#rolled","uv":[6.0,10.0,7.0,10.5]},
+        "east": {"texture":"#rolled","uv":[6.0,10.0,6.5,10.5]},
+        "west": {"texture":"#rolled","uv":[6.0,10.0,6.5,10.5]},
+        "down": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]}
       }
     },
     {
       "name": "bedroll_tie_clasp_4.62",
-      "from": [
-        4.57,
-        15.201,
-        5.72
-      ],
-      "to": [
-        5.27,
-        15.889,
-        5.895
-      ],
+      "from": [4.57,14.622,5.68],
+      "to": [5.27,15.311,5.84],
       "faces": {
-        "north": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "east": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#armor",
-          "uv": [
-            5.5,
-            12,
-            5.75,
-            12.5
-          ]
-        },
-        "down": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            5.25,
-            12.5
-          ]
-        }
+        "north": {"texture":"#armor","uv":[5,12,6,13]},
+        "east": {"texture":"#armor","uv":[5,12,6,13]},
+        "west": {"texture":"#armor","uv":[5,12,6,13]},
+        "up": {"texture":"#armor","uv":[5.5,12,5.75,12.5]},
+        "down": {"texture":"#armor","uv":[5,12,5.25,12.5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_10.780000000000001_0",
-      "from": [
-        10.78,
-        16.563,
-        6.495
-      ],
-      "to": [
-        11.38,
-        17.276,
-        6.645
-      ],
+      "name": "bedroll_tie_band_1_0",
+      "from": [10.66,16.918,6.257],
+      "to": [11.5,17.307,9.383],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[6.0,6.0,7.0,6.5]},
+        "south": {"texture":"#rolled","uv":[6.0,6.0,7.0,6.5]},
+        "east": {"texture":"#rolled","uv":[6.0,6.0,6.5,6.5]},
+        "west": {"texture":"#rolled","uv":[6.0,6.0,6.5,6.5]},
+        "up": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]}
       }
     },
     {
-      "name": "bedroll_tie_loop_10.780000000000001_1",
-      "from": [
-        10.78,
-        16.563,
-        5.87
-      ],
-      "to": [
-        11.38,
-        16.714,
-        6.645
-      ],
+      "name": "bedroll_tie_band_1_1",
+      "from": [10.66,13.985,5.84],
+      "to": [11.5,16.918,9.8],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]},
+        "south": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]},
+        "east": {"texture":"#rolled","uv":[6.0,6.5,6.5,10.0]},
+        "west": {"texture":"#rolled","uv":[6.0,6.5,6.5,10.0]},
+        "up": {"texture":"#rolled","uv":[6.0,6.0,7.0,10.5]},
+        "down": {"texture":"#rolled","uv":[6.0,6.0,7.0,10.5]}
       }
     },
     {
-      "name": "bedroll_tie_loop_10.780000000000001_2",
-      "from": [
-        10.78,
-        14.189,
-        5.87
-      ],
-      "to": [
-        11.38,
-        16.714,
-        6.02
-      ],
+      "name": "bedroll_tie_band_1_8",
+      "from": [10.66,13.596,6.257],
+      "to": [11.5,13.985,9.383],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_3",
-      "from": [
-        10.78,
-        14.189,
-        5.87
-      ],
-      "to": [
-        11.38,
-        14.339,
-        6.645
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_4",
-      "from": [
-        10.78,
-        13.626,
-        6.495
-      ],
-      "to": [
-        11.38,
-        14.339,
-        6.645
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_5",
-      "from": [
-        10.78,
-        13.626,
-        6.495
-      ],
-      "to": [
-        11.38,
-        13.776,
-        9.145
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_6",
-      "from": [
-        10.78,
-        13.626,
-        8.995
-      ],
-      "to": [
-        11.38,
-        14.339,
-        9.145
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_7",
-      "from": [
-        10.78,
-        14.189,
-        8.995
-      ],
-      "to": [
-        11.38,
-        14.339,
-        9.77
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_8",
-      "from": [
-        10.78,
-        14.189,
-        9.62
-      ],
-      "to": [
-        11.38,
-        16.714,
-        9.77
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_9",
-      "from": [
-        10.78,
-        16.563,
-        8.995
-      ],
-      "to": [
-        11.38,
-        16.714,
-        9.77
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_10",
-      "from": [
-        10.78,
-        16.563,
-        8.995
-      ],
-      "to": [
-        11.38,
-        17.276,
-        9.145
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_loop_10.780000000000001_11",
-      "from": [
-        10.78,
-        17.126,
-        6.495
-      ],
-      "to": [
-        11.38,
-        17.276,
-        9.145
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "bedroll_tie_anchor_10.780000000000001",
-      "from": [
-        10.78,
-        13.451,
-        9.62
-      ],
-      "to": [
-        11.38,
-        14.389,
-        9.77
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#rolled","uv":[6.0,10.0,7.0,10.5]},
+        "south": {"texture":"#rolled","uv":[6.0,10.0,7.0,10.5]},
+        "east": {"texture":"#rolled","uv":[6.0,10.0,6.5,10.5]},
+        "west": {"texture":"#rolled","uv":[6.0,10.0,6.5,10.5]},
+        "down": {"texture":"#rolled","uv":[6.0,6.5,7.0,10.0]}
       }
     },
     {
       "name": "bedroll_tie_clasp_10.780000000000001",
-      "from": [
-        10.73,
-        15.201,
-        5.72
-      ],
-      "to": [
-        11.43,
-        15.889,
-        5.895
-      ],
+      "from": [10.73,14.622,5.68],
+      "to": [11.43,15.311,5.84],
       "faces": {
-        "north": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "east": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#armor",
-          "uv": [
-            5.5,
-            12,
-            5.75,
-            12.5
-          ]
-        },
-        "down": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            5.25,
-            12.5
-          ]
-        }
+        "north": {"texture":"#armor","uv":[5,12,6,13]},
+        "east": {"texture":"#armor","uv":[5,12,6,13]},
+        "west": {"texture":"#armor","uv":[5,12,6,13]},
+        "up": {"texture":"#armor","uv":[5.5,12,5.75,12.5]},
+        "down": {"texture":"#armor","uv":[5,12,5.25,12.5]}
       }
     },
     {
@@ -4329,158 +1175,83 @@
       "name": "vanilla_lantern_1"
     },
     {
-      "from": [
-        1.73,
-        11.53,
-        6.031
-      ],
-      "to": [
-        3.11,
-        12.45,
-        6.031
-      ],
-      "rotation": {
-        "origin": [
-          2.42,
-          11.07,
-          6.031
-        ],
-        "axis": "y",
-        "angle": 45
-      },
-      "shade": false,
+      "name": "lantern_handle_top",
+      "from": [2.22,12.45,5.371],
+      "to": [2.62,12.85,6.691],
       "faces": {
-        "north": {
-          "uv": [
-            14,
-            1,
-            11,
-            3
-          ],
-          "texture": "#lantern"
-        },
-        "south": {
-          "uv": [
-            11,
-            1,
-            14,
-            3
-          ],
-          "texture": "#lantern"
-        }
-      },
-      "name": "vanilla_lantern_2"
+        "north": {"texture":"#lantern","uv":[11,1,12,2]},
+        "south": {"texture":"#lantern","uv":[11,1,12,2]},
+        "west": {"texture":"#lantern","uv":[11,1,14,2]},
+        "east": {"texture":"#lantern","uv":[11,1,14,2]},
+        "up": {"texture":"#lantern","uv":[11,1,14,2]},
+        "down": {"texture":"#lantern","uv":[11,1,14,2]}
+      }
     },
     {
-      "from": [
-        2.42,
-        11.53,
-        5.341
-      ],
-      "to": [
-        2.42,
-        12.45,
-        6.721
-      ],
-      "rotation": {
-        "origin": [
-          2.42,
-          11.07,
-          6.031
-        ],
-        "axis": "y",
-        "angle": 45
-      },
-      "shade": false,
+      "name": "lantern_handle_front",
+      "from": [2.22,11.53,5.371],
+      "to": [2.62,12.45,5.771],
       "faces": {
-        "west": {
-          "uv": [
-            14,
-            10,
-            11,
-            12
-          ],
-          "texture": "#lantern"
-        },
-        "east": {
-          "uv": [
-            11,
-            10,
-            14,
-            12
-          ],
-          "texture": "#lantern"
-        }
-      },
-      "name": "vanilla_lantern_3"
+        "north": {"texture":"#lantern","uv":[12,1,13,2]},
+        "south": {"texture":"#lantern","uv":[13,1,14,2]},
+        "west": {"texture":"#lantern","uv":[12,1,13,2]},
+        "east": {"texture":"#lantern","uv":[12,1,13,2]}
+      }
+    },
+    {
+      "name": "lantern_handle_back",
+      "from": [2.22,11.53,6.291],
+      "to": [2.62,12.45,6.691],
+      "faces": {
+        "north": {"texture":"#lantern","uv":[12,1,13,2]},
+        "south": {"texture":"#lantern","uv":[13,1,14,2]},
+        "west": {"texture":"#lantern","uv":[12,1,13,2]},
+        "east": {"texture":"#lantern","uv":[12,1,13,2]}
+      }
     },
     {
       "name": "lantern_mount",
-      "from": [
-        2.3,
-        11.99,
-        5.931
-      ],
-      "to": [
-        3.9,
-        12.45,
-        6.131
-      ],
+      "from": [1.84,12.05,5.831],
+      "to": [3.71,12.45,6.231],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
+        "north": {"texture":"#canvas","uv":[1.25,8.5,2.5,8.75]},
+        "south": {"texture":"#canvas","uv":[1.25,8.5,2.5,8.75]},
+        "east": {"texture":"#canvas","uv":[1.25,8.5,1.5,8.75]},
+        "up": {"texture":"#canvas","uv":[1.25,8.5,2.5,8.75]},
+        "down": {"texture":"#canvas","uv":[1.25,8.5,2.5,8.75]}
+      }
+    },
+    {
+      "name": "lantern_strap_stop",
+      "from": [1.44,12.05,5.831],
+      "to": [1.84,12.85,6.231],
+      "faces": {
+        "north": {"texture":"#canvas","uv":[0.25,8.5,0.5,9]},
+        "south": {"texture":"#canvas","uv":[0.25,8.5,0.5,9]},
+        "west": {"texture":"#canvas","uv":[0.25,8.5,0.5,9]},
+        "up": {"texture":"#canvas","uv":[0.25,8.5,0.5,8.75]},
+        "down": {"texture":"#canvas","uv":[0.25,8.5,0.5,8.75]}
+      }
+    },
+    {
+      "name": "lantern_strap_return",
+      "from": [1.84,12.45,5.831],
+      "to": [1.84,12.85,6.231],
+      "faces": {
+        "east": {"texture":"#canvas","uv":[0.25,8.5,0.5,8.75]}
+      }
+    },
+    {
+      "name": "lantern_leather_root",
+      "from": [3.71,11.85,5.631],
+      "to": [3.9,12.65,6.431],
+      "faces": {
+        "north": {"texture":"#canvas","uv":[0.25,8.5,0.5,9]},
+        "south": {"texture":"#canvas","uv":[0.25,8.5,0.5,9]},
+        "west": {"texture":"#canvas","uv":[0.25,8.5,0.75,9]},
+        "east": {"texture":"#canvas","uv":[0.25,8.5,0.75,9]},
+        "up": {"texture":"#canvas","uv":[0.25,8.5,0.5,9]},
+        "down": {"texture":"#canvas","uv":[0.25,8.5,0.5,9]}
       }
     },
     {
@@ -4496,1509 +1267,12 @@
         7.965
       ],
       "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            7.936
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            7.936
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            1.018,
-            5.76,
-            3.68,
-            7.936
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            2.982,
-            7.936
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            5.76,
-            3.68,
-            9.309
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            0.32,
-            6.691,
-            3.68,
-            10.24
-          ]
-        }
-      }
-    },
-    {
-      "name": "flap_sewn_edge",
-      "from": [
-        4.02,
-        13.001,
-        5.164
-      ],
-      "to": [
-        11.98,
-        13.091,
-        5.211
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        }
-      }
-    },
-    {
-      "name": "pocket_side_seam_3.92",
-      "from": [
-        3.92,
-        7.357,
-        5.792
-      ],
-      "to": [
-        4,
-        10.223,
-        5.836
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        }
-      }
-    },
-    {
-      "name": "pocket_side_seam_12",
-      "from": [
-        12,
-        7.357,
-        5.792
-      ],
-      "to": [
-        12.08,
-        10.223,
-        5.836
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        }
-      }
-    },
-    {
-      "name": "side_pocket_seam_8.141",
-      "from": [
-        1.895,
-        5.99,
-        8.141
-      ],
-      "to": [
-        1.932,
-        8.96,
-        8.221
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        }
-      }
-    },
-    {
-      "name": "side_pocket_seam_11.56",
-      "from": [
-        1.895,
-        5.99,
-        11.56
-      ],
-      "to": [
-        1.932,
-        8.96,
-        11.64
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        }
-      }
-    },
-    {
-      "name": "side_flap_edge",
-      "from": [
-        1.892,
-        9.66,
-        8.161
-      ],
-      "to": [
-        1.93,
-        9.75,
-        11.62
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_carrier_face",
-      "from": [
-        13.826,
-        6.123,
-        9.719
-      ],
-      "to": [
-        13.891,
-        8.37,
-        10.099
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_carrier_under",
-      "from": [
-        12.28,
-        6.108,
-        9.719
-      ],
-      "to": [
-        13.891,
-        6.213,
-        10.099
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_carrier_return",
-      "from": [
-        12.26,
-        6.108,
-        9.719
-      ],
-      "to": [
-        12.4,
-        7.62,
-        10.099
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_upper_loop",
-      "from": [
-        12.121,
-        9.963,
-        9.719
-      ],
-      "to": [
-        13.886,
-        10.133,
-        10.099
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            12.32,
-            11.093,
-            15.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_buckle_top",
-      "from": [
-        13.891,
-        8.22,
-        9.609
-      ],
-      "to": [
-        13.971,
-        8.31,
-        10.209
-      ],
-      "faces": {
-        "north": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "east": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#armor",
-          "uv": [
-            5.5,
-            12,
-            5.75,
-            12.5
-          ]
-        },
-        "down": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            5.25,
-            12.5
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_buckle_bottom",
-      "from": [
-        13.891,
-        7.83,
-        9.609
-      ],
-      "to": [
-        13.971,
-        7.92,
-        10.209
-      ],
-      "faces": {
-        "north": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "east": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#armor",
-          "uv": [
-            5.5,
-            12,
-            5.75,
-            12.5
-          ]
-        },
-        "down": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            5.25,
-            12.5
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_buckle_side_9.608999999999998",
-      "from": [
-        13.891,
-        7.92,
-        9.609
-      ],
-      "to": [
-        13.971,
-        8.22,
-        9.699
-      ],
-      "faces": {
-        "north": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "east": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#armor",
-          "uv": [
-            5.5,
-            12,
-            5.75,
-            12.5
-          ]
-        },
-        "down": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            5.25,
-            12.5
-          ]
-        }
-      }
-    },
-    {
-      "name": "canteen_buckle_side_10.118999999999998",
-      "from": [
-        13.891,
-        7.92,
-        10.119
-      ],
-      "to": [
-        13.971,
-        8.22,
-        10.209
-      ],
-      "faces": {
-        "north": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "south": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "east": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "west": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            6,
-            13
-          ]
-        },
-        "up": {
-          "texture": "#armor",
-          "uv": [
-            5.5,
-            12,
-            5.75,
-            12.5
-          ]
-        },
-        "down": {
-          "texture": "#armor",
-          "uv": [
-            5,
-            12,
-            5.25,
-            12.5
-          ]
-        }
-      }
-    },
-    {
-      "name": "sleeping_bag_sewn_hem",
-      "from": [
-        2.76,
-        16.419,
-        5.919
-      ],
-      "to": [
-        13.24,
-        16.509,
-        5.959
-      ],
-      "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            2,
-            5,
-            2.12,
-            5.12
-          ]
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            2,
-            5,
-            2.12,
-            5.12
-          ]
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            2,
-            5,
-            2.12,
-            5.12
-          ]
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            2,
-            5,
-            2.12,
-            5.12
-          ]
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            2,
-            5,
-            2.12,
-            5.12
-          ]
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            2,
-            5,
-            2.12,
-            5.12
-          ]
-        }
-      }
-    },
-    {
-      "name": "sleeping_bag_soft_fold_0",
-      "from": [
-        2.97,
-        14.504,
-        5.925
-      ],
-      "to": [
-        3.62,
-        14.584,
-        5.959
-      ],
-      "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        }
-      }
-    },
-    {
-      "name": "sleeping_bag_soft_fold_1",
-      "from": [
-        12.38,
-        14.504,
-        5.925
-      ],
-      "to": [
-        13.03,
-        14.584,
-        5.959
-      ],
-      "faces": {
-        "north": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "south": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "east": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "west": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "up": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        },
-        "down": {
-          "texture": "#bedroll",
-          "uv": [
-            10,
-            2,
-            10.12,
-            2.12
-          ]
-        }
-      }
-    },
-    {
-      "name": "lantern_leather_root",
-      "from": [
-        3.71,
-        11.75,
-        5.731
-      ],
-      "to": [
-        3.9,
-        12.57,
-        6.331
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            8.32,
-            11.093,
-            11.68,
-            15.573
-          ]
-        }
-      }
-    },
-    {
-      "name": "lantern_root_stitch_12.37",
-      "from": [
-        3.69,
-        11.86,
-        5.831
-      ],
-      "to": [
-        3.715,
-        11.935,
-        6.231
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        }
-      }
-    },
-    {
-      "name": "lantern_root_stitch_12.940000000000001",
-      "from": [
-        3.69,
-        12.43,
-        5.831
-      ],
-      "to": [
-        3.715,
-        12.505,
-        6.231
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            7.04,
-            11.627,
-            7.16,
-            11.747
-          ]
-        }
-      }
-    },
-    {
-      "name": "diamond_double_piping",
-      "from": [
-        4.02,
-        12.791,
-        5.167
-      ],
-      "to": [
-        11.98,
-        12.861,
-        5.209
-      ],
-      "faces": {
-        "north": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "south": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "east": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "west": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "up": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        },
-        "down": {
-          "texture": "#cloth",
-          "uv": [
-            3.04,
-            6.293,
-            3.16,
-            6.413
-          ]
-        }
+        "north": {"texture":"#canvas","uv":[8.25,0.25,13.25,2]},
+        "south": {"texture":"#canvas","uv":[8.25,0.25,13.25,2]},
+        "east": {"texture":"#canvas","uv":[8.25,0.25,9.25,2]},
+        "west": {"texture":"#canvas","uv":[8.25,0.25,9.25,2]},
+        "up": {"texture":"#canvas","uv":[8.25,0.25,13.25,1.25]},
+        "down": {"texture":"#canvas","uv":[8.25,0.25,13.25,1.25]}
       }
     },
     {
