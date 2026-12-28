@@ -1,7 +1,9 @@
 package com.lime.backpacks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Prediction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -22,17 +24,31 @@ public class BackpackBlock extends BaseEntityBlock {
     public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, 5);
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
+    public static final BooleanProperty COPPER = BooleanProperty.create("copper");
+    public static final BooleanProperty SOUL = BooleanProperty.create("soul");
+
+    @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return state.getValue(TIER) >= BackpackTier.DIAMOND.ordinal();
+    }
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof BackpackBlockEntity bag
+                && LanternInteraction.age(bag.getBackpack(), level, pos, random)) bag.setChanged();
+    }
+
     public BackpackBlock(Properties settings) {
         super(settings);
         registerDefaultState(getStateDefinition().any()
                 .setValue(ROTATION, 0)
                 .setValue(TIER, 0)
-                .setValue(LIT, false));
+                .setValue(COPPER, false).setValue(SOUL, false).setValue(LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(ROTATION, TIER, LIT);
+        builder.add(ROTATION, TIER, LIT, SOUL, COPPER);
     }
 
     @Override

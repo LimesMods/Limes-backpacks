@@ -24,6 +24,31 @@
       "type": "minecraft:single",
       "resource": "minecraft:entity/equipment/humanoid/netherite",
       "sprite": "limesbackpacks:item/armor_metal_netherite"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/soul_lantern",
+      "sprite": "limesbackpacks:item/soul_lantern"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/copper_lantern",
+      "sprite": "limesbackpacks:item/copper_lantern"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/exposed_copper_lantern",
+      "sprite": "limesbackpacks:item/exposed_copper_lantern"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/weathered_copper_lantern",
+      "sprite": "limesbackpacks:item/weathered_copper_lantern"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:block/oxidized_copper_lantern",
+      "sprite": "limesbackpacks:item/oxidized_copper_lantern"
     }
   ]
 }

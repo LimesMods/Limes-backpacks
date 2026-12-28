@@ -19,7 +19,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 public final class BackpackBlockEntityRenderer
@@ -50,7 +49,7 @@ public final class BackpackBlockEntityRenderer
 
             Identifier glowModel = lanternGlowModel(backpack);
             if (glowModel != null) {
-                ItemStack lantern = new ItemStack(Items.LANTERN);
+                ItemStack lantern = new ItemStack(BackpackLantern.item(backpack));
                 lantern.set(DataComponents.ITEM_MODEL, glowModel);
                 itemModelManager.updateForTopItem(state.lanternGlowRenderState, lantern,
                         ItemDisplayContext.GROUND, entity.getLevel(), null, 0);

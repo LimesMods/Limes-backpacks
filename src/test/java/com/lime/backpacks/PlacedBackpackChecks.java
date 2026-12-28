@@ -29,6 +29,7 @@ public final class PlacedBackpackChecks {
     public static void run() throws IOException {
         ModBlocks.register();
         checkReleasedSaveFormat();
+        checkLanternVariants();
         checkCustomNames();
         checkShapesAndParticles();
         checkClientSync();
@@ -130,6 +131,7 @@ public final class PlacedBackpackChecks {
         var diamond = new ItemStack(ModItems.DIAMOND_BACKPACK);
         var colors = new BackpackColors(1, 6, 0x6eecd2);
         colors.write(diamond);
+        BackpackLantern.attach(diamond, Items.SOUL_LANTERN);
         BackpackLantern.toggle(diamond);
         var diamondItem = (BackpackItem) diamond.getItem();
         var inventory = new BackpackInventory(diamond, diamondItem.getTier().getSlotCount());
@@ -149,6 +151,7 @@ public final class PlacedBackpackChecks {
                 new ItemStack(Items.CRYING_OBSIDIAN), new ItemStack(Items.SHULKER_BOX), new ItemStack(Items.CRYING_OBSIDIAN)));
         check(recipe.matches(input, null), "Netherite recipe did not match the filled backpack and empty shulker box");
         var upgraded = recipe.assemble(input);
+        check(BackpackLantern.item(upgraded) == Items.SOUL_LANTERN, "Netherite upgrade reset the lantern");
         check(upgraded.is(ModItems.NETHERITE_BACKPACK), "Upgrade did not produce a Netherite backpack");
         check(name.equals(upgraded.get(DataComponents.CUSTOM_NAME)), "Upgrade dropped the custom name");
         var netheriteItem = (BackpackItem) upgraded.getItem();
@@ -248,6 +251,7 @@ public final class PlacedBackpackChecks {
             var client = new BackpackBlockEntity(BlockPos.ZERO, state);
             var stack = new ItemStack(item);
             if (BackpackLantern.hasLantern(stack)) BackpackLantern.toggle(stack);
+            BackpackLantern.attach(stack, Items.SOUL_LANTERN);
             server.setBackpack(stack);
             server.setItem(0, new ItemStack(Items.ARROW, 12));
             var data = server.getUpdateTag(registries);
@@ -268,5 +272,63 @@ public final class PlacedBackpackChecks {
             check(client.getBackpack().isEmpty(), "Client retained removed backpack");
         }
         System.out.println("PASS: all six placed backpack tiers synchronize model data, contents, lantern state and removal.");
+    }
+
+    private static void checkLanternVariants() throws IOException {
+        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
+        try (var recipeStream = PlacedBackpackChecks.class.getResourceAsStream(
+                     "/data/limesbackpacks/recipe/diamond_backpack_upgrade.json");
+             var tagStream = PlacedBackpackChecks.class.getResourceAsStream("/data/minecraft/tags/item/lanterns.json")) {
+            var json = JsonParser.parseReader(new InputStreamReader(recipeStream, StandardCharsets.UTF_8));
+            var key = json.getAsJsonObject().getAsJsonObject("key");
+            check(key.get("L").getAsString().equals("#minecraft:lanterns"), "Recipe ignores vanilla lanterns");
+            var ids = JsonParser.parseReader(new InputStreamReader(tagStream, StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonArray("values");
+            check(ids.size() == 10, "Unexpected vanilla lantern count");
+            for (var entry : ids) {
+                String id = entry.getAsString();
+                var item = BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(id));
+                check(BackpackLantern.accepts(item), "Unsupported " + id);
+                // No world is running to bind tags. Exercise each actual tag member separately.
+                key.addProperty("L", id);
+                var recipe = BackpackUpgradeRecipe.Serializer.INSTANCE.codec().codec().parse(ops, json).getOrThrow();
+                var d = new ItemStack(Items.DIAMOND);
+                var e = new ItemStack(Items.EMERALD);
+                var input = CraftingInput.of(3, 3, List.of(d, e, d, e, new ItemStack(ModItems.GOLD_BACKPACK),
+                        e, d, new ItemStack(item), d));
+                check(recipe.matches(input, null), "Recipe rejected " + id);
+                var pack = recipe.assemble(input);
+                check(BackpackLantern.item(pack) == item && BackpackLantern.isEnabled(pack), "Lost " + id);
+                var block = net.minecraft.world.level.block.Block.byItem(item);
+                var placed = BackpackLantern.placedLight(ModBlocks.BACKPACK_BLOCK.defaultBlockState(), pack);
+                check(placed.getLightEmission() == block.defaultBlockState().getLightEmission(), "Wrong light " + id);
+                BackpackLantern.toggle(pack);
+                BackpackLantern.attach(pack, Items.LANTERN);
+                check(!BackpackLantern.isEnabled(pack) && BackpackLantern.item(pack) == Items.LANTERN,
+                        "Swap changed the switch");
+                if (id.contains("copper") && !id.contains("waxed")) {
+                    var waxed = LanternInteraction.treatment(block, true);
+                    check(waxed != null && LanternInteraction.treatment(waxed, false) == block, "Wax failed " + id);
+                    check(LanternInteraction.treatment(waxed, true) == null, "Double wax " + id);
+                    check(net.minecraft.world.level.block.WeatheringCopper.getNext(waxed).isEmpty(), "Wax can age");
+                    var next = net.minecraft.world.level.block.WeatheringCopper.getNext(block);
+                    check(next.isEmpty() == id.contains("oxidized"), "Wrong oxidation limit");
+                    next.ifPresent(n -> check(LanternInteraction.treatment(n, false) == block, "Scrape failed " + id));
+                }
+            }
+        }
+        for (var tier : List.of(BackpackTier.DIAMOND, BackpackTier.NETHERITE)) {
+            var state = ModBlocks.BACKPACK_BLOCK.defaultBlockState().setValue(BackpackBlock.TIER, tier.ordinal());
+            check(state.isRandomlyTicking(), "Placed lantern does not receive random ticks");
+            for (int r = 0; r < 8; r++) {
+                var center = BackpackShapes.lanternPoint(tier, r, 0, 0, 0);
+                var rim = BackpackShapes.lanternPoint(tier, r, 1.4f, 1.45f, 0);
+                check(Math.abs(center.y - .248f) < .001f && center.distance(.5f, center.y, .5f) > .3f,
+                        "Lantern center misplaced");
+                check(Math.abs(rim.distance(center) - .126f) < .001f, "Particle outside lantern");
+            }
+        }
+        System.out.println("PASS: ten lantern recipes, placed light, waxing, scraping and rotated lantern rims.");
     }
 }

@@ -4,6 +4,7 @@ import com.lime.backpacks.QuiverAmmo;
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.QuiverUser;
 import com.lime.backpacks.client.BackpackTints;
+import com.lime.backpacks.client.LanternSprites;
 import com.lime.backpacks.client.LanternSwing;
 import com.lime.backpacks.client.LanternSwingRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -37,7 +38,22 @@ public abstract class QuiverItemModelMixin {
     @ModifyVariable(method = "appendItemLayers", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1)
     private ItemStack limesbackpacks$chooseQuiver(ItemStack stack, ItemStackRenderState state, ItemStack original,
                                                ItemDisplayContext display, Level world, ItemOwner context, int seed) {
-        return BackpackTints.render(limesbackpacks$selectModel(stack, display, context));
+        Identifier sprite = LanternSprites.forStack(stack);
+        if (state != null) {
+            ((LanternSwingRenderState) state).limesbackpacks$setLanternSprite(sprite);
+            // The GUI caches icons before the lantern texture is swapped at submission.
+            if (sprite != null) state.appendModelIdentityElement(sprite);
+        }
+        var rendered = BackpackTints.render(limesbackpacks$selectModel(stack, display, context));
+        if (sprite == null || !sprite.getPath().endsWith("copper_lantern")) return rendered;
+        var model = rendered.get(DataComponents.ITEM_MODEL);
+        if (model == null || !model.getNamespace().equals("limesbackpacks")) return rendered;
+        String path = model.getPath();
+        if (path.startsWith("dyed/")) path = path.substring(5);
+        if (!path.startsWith("diamond_backpack") && !path.startsWith("netherite_backpack")) return rendered;
+        var copper = rendered == stack ? stack.copy() : rendered;
+        copper.set(DataComponents.ITEM_MODEL, model.withPrefix("copper_lantern/"));
+        return copper;
     }
 
     @Unique
