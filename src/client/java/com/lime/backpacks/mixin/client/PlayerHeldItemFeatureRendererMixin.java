@@ -14,7 +14,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -61,7 +60,7 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
         Identifier model = lanternModel(stack);
         if (model == null) return;
 
-        ItemStack lantern = new ItemStack(Items.LANTERN);
+        ItemStack lantern = new ItemStack(BackpackLantern.item(stack));
         lantern.set(DataComponents.ITEM_MODEL, model);
         limesbackpacks$lanternGlow.clear();
         Minecraft.getInstance().getItemModelResolver().updateForTopItem(

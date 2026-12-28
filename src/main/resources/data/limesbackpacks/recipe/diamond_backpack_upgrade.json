@@ -9,7 +9,7 @@
   "key": {
     "#": "minecraft:diamond",
     "E": "minecraft:emerald",
-    "L": "minecraft:lantern",
+    "L": "#minecraft:lanterns",
     "X": "limesbackpacks:gold_backpack"
   },
   "result": {

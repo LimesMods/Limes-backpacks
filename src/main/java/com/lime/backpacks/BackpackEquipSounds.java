@@ -54,6 +54,11 @@ public final class BackpackEquipSounds {
                     PREVIOUS.remove(player);
                     continue;
                 }
+                if (back != null && LanternInteraction.tickWorn(player, equipped)) {
+                    back.setChanged();
+                    TrinketsCompat.syncQuiver(back);
+                    player.inventoryMenu.broadcastChanges();
+                }
                 Change change = change(previous, current);
                 if (change != null) play(player, change);
             }

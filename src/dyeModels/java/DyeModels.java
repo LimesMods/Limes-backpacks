@@ -137,7 +137,7 @@ public class DyeModels {
         }
     }
 
-    static void model(String name, int mask, String suffix) throws Exception {
+    static JsonObject model(String name, int mask, String suffix) throws Exception {
         var model = read("models/item/" + name + ".json");
         var textures = model.getAsJsonObject("textures");
         var extra = new JsonArray();
@@ -174,6 +174,58 @@ public class DyeModels {
                     .getAsJsonObject("textures").get("armor").getAsString());
         }
         save("models/item/dyed/" + name + "_" + mask + suffix, model);
+        return model;
+    }
+
+    // Iron and soul lanterns glow across the full width. Copper has a metal
+    // border, so reuse the unlit mesh's separate pane and rails in every view.
+    static void copperModel(String name, JsonObject original, JsonObject unlit, boolean dark, boolean overlay) throws Exception {
+        var model = original.deepCopy();
+        var parts = model.getAsJsonArray("elements");
+        parts.asList().removeIf(e -> {
+            if (!e.getAsJsonObject().has("name")) return false;
+            String part = e.getAsJsonObject().get("name").getAsString();
+            return part.startsWith("lantern_glow_") || part.startsWith("lantern_frame_") || part.startsWith("lantern_unlit_");
+        });
+        for (var element : unlit.getAsJsonArray("elements")) {
+            String part = element.getAsJsonObject().get("name").getAsString();
+            boolean pane = part.startsWith("lantern_unlit_");
+            if (!pane && (overlay || !part.startsWith("lantern_frame_"))) continue;
+            var cube = element.getAsJsonObject().deepCopy();
+            parts.add(cube);
+            if (pane && dark) continue; // Only the dark pane keeps the replacement marker.
+            if (pane) {
+                cube.addProperty("name", part.replace("unlit", "glow"));
+                cube.addProperty("shade", false);
+                cube.addProperty("light_emission", 15);
+            }
+            for (var entry : cube.getAsJsonObject("faces").entrySet()) {
+                var face = entry.getValue().getAsJsonObject();
+                face.remove("tintindex");
+                face.addProperty("texture", "#lantern");
+                // Slice the vanilla 6x7 body and 4x2 cap without stretching any rows.
+                face.add("uv", switch (part) {
+                    case "lantern_frame_body_upper" -> uv(0,2,6,3);
+                    case "lantern_frame_body_lower" -> uv(0,8,6,9);
+                    case "lantern_frame_cap_upper" -> uv(1,0,5,1);
+                    case "lantern_frame_cap_dark_band" -> uv(1,1,5,2);
+                    default -> {
+                        if (pane) yield uv(1,3,5,8);
+                        if (!part.startsWith("lantern_frame_strip_")) throw new IllegalArgumentException(part);
+                        boolean reversed = entry.getKey().equals("north") || entry.getKey().equals("east");
+                        int u = part.endsWith("_near") != reversed ? 0 : 5;
+                        yield uv(u,3,u+1,8);
+                    }
+                });
+            }
+        }
+        save("models/item/copper_lantern/" + name, model);
+    }
+
+    static void copperItem(String id, String name, JsonObject definition) throws Exception {
+        var copy = definition.deepCopy();
+        copy.getAsJsonObject("model").addProperty("model", PREFIX + "copper_lantern/" + name);
+        save("items/copper_lantern/" + id, copy);
     }
 
     public static void main(String[] args) throws Exception {
@@ -181,6 +233,8 @@ public class DyeModels {
         output = Path.of(args[1], "assets/limesbackpacks");
         for (String folder : List.of("models/item", "textures/item", "items"))
             Files.createDirectories(output.resolve(folder + "/dyed"));
+        for (String folder : List.of("models/item", "items"))
+            Files.createDirectories(output.resolve(folder + "/copper_lantern/dyed"));
         var hardware = new BufferedImage(4,4,BufferedImage.TYPE_INT_RGB);
         int[] values = {255,255,247,252, 219,230,252,225, 203,213,225,208, 170,185,184,179};
         for (int i = 0; i < 16; i++) hardware.setRGB(i%4,i/4,values[i]*0x010101);
@@ -203,11 +257,22 @@ public class DyeModels {
         try (var files = Files.list(source.resolve("items"))) {
             for (var file : files.toList()) {
                 String id = file.getFileName().toString().replace(".json", "");
-                if (!id.contains("_backpack") || id.endsWith("_glow")) continue;
+                if (!id.contains("_backpack")) continue;
                 var definition = read("items/" + id + ".json");
                 var item = definition.getAsJsonObject("model");
                 String name = item.get("model").getAsString().substring(PREFIX.length());
-                var textures = read("models/item/" + name + ".json").getAsJsonObject("textures");
+                boolean overlay = id.endsWith("_glow");
+                boolean dark = id.endsWith("_unlit");
+                var original = read("models/item/" + name + ".json");
+                JsonObject unlit = null;
+                if (id.startsWith("diamond_backpack") || id.startsWith("netherite_backpack")) {
+                    String tier = id.substring(0, id.indexOf('_'));
+                    unlit = read("models/item/" + tier + "_backpack_unlit.json");
+                    copperModel(name, original, unlit, dark, overlay);
+                    copperItem(id, name, definition);
+                }
+                if (overlay) continue;
+                var textures = original.getAsJsonObject("textures");
                 int supported = 1 | (textures.has("rolled") ? 2 : 0) | (textures.has("armor") ? 4 : 0);
                 boolean first = done.add(name);
                 if (first) {
@@ -219,7 +284,12 @@ public class DyeModels {
                 for (int mask = 1; mask <= 7; mask++) if ((mask & supported) == mask) {
                     var variants = (mask & 4) == 0 ? List.of("") : finishes;
                     for (String suffix : variants) {
-                        if (first) model(name, mask, suffix);
+                        String dyed = "dyed/" + name + "_" + mask + suffix;
+                        if (first) {
+                            var tinted = model(name, mask, suffix);
+                            if (unlit != null) copperModel(dyed, tinted, unlit, dark, false);
+                        }
+                        if (unlit != null) copperItem("dyed/" + id + "_" + mask + suffix, dyed, definition);
                         item.addProperty("model", PREFIX + "dyed/" + name + "_" + mask + suffix);
                         save("items/dyed/" + id + "_" + mask + suffix, definition);
                     }

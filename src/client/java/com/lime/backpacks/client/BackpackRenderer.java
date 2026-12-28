@@ -23,7 +23,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import eu.pb4.trinkets.api.TrinketSlotAccess;
@@ -68,7 +67,7 @@ public class BackpackRenderer implements TrinketRenderer {
 
         Identifier glowModel = lanternGlowModel(stack);
         if (glowModel != null) {
-            ItemStack lantern = new ItemStack(Items.LANTERN);
+            ItemStack lantern = new ItemStack(BackpackLantern.item(stack));
             lantern.set(DataComponents.ITEM_MODEL, glowModel);
             mc.getItemModelResolver().updateForTopItem(
                     lanternGlowRenderState,

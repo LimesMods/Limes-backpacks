@@ -57,6 +57,14 @@ public final class IrisShaderCompat {
         }
     }
 
+    public static String shaderPackName() {
+        try {
+            return (String) Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPackName").invoke(null);
+        } catch (ReflectiveOperationException ignored) {
+            return null;
+        }
+    }
+
     public static Object2IntMap<BlockState> addLanternMaterial(Object2IntMap<BlockState> mapping) {
         if (mapping == null) return null;
 
@@ -75,16 +83,19 @@ public final class IrisShaderCompat {
             return mapping;
         }
 
+        int soulId = mapping.getOrDefault(Blocks.SOUL_LANTERN.defaultBlockState(), materialId);
+        int copperId = mapping.getOrDefault(Blocks.COPPER_LANTERN.unaffected().defaultBlockState(), materialId);
         int mappedStates = 0;
         for (BlockState backpackState : ModBlocks.BACKPACK_BLOCK.getStateDefinition().getPossibleStates()) {
             if (backpackState.getValue(BackpackBlock.LIT)) {
-                mapping.put(backpackState, materialId);
+                mapping.put(backpackState, backpackState.getValue(BackpackBlock.SOUL) ? soulId
+                        : backpackState.getValue(BackpackBlock.COPPER) ? copperId : materialId);
                 mappedStates++;
             }
         }
         if (!logged) {
-            LOGGER.info("Mapped {} lit backpack block states to Iris lantern material {}.",
-                    mappedStates, materialId);
+            LOGGER.info("Mapped {} lit backpack states to Iris lantern materials regular={}, soul={}, copper={}.",
+                    mappedStates, materialId, soulId, copperId);
             logged = true;
         }
         return mapping;

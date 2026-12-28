@@ -43,15 +43,20 @@ public class BackpackBlockEntity extends BlockEntity implements WorldlyContainer
         return backpackStack;
     }
 
-    private void syncLanternLight() {
+    void syncLanternLight() {
         if (level == null || level.isClientSide() || !getBlockState().hasProperty(BackpackBlock.LIT)) return;
-        boolean lit = BackpackLantern.isEnabled(backpackStack);
-        if (getBlockState().getValue(BackpackBlock.LIT) != lit) {
-            level.setBlock(worldPosition, getBlockState().setValue(BackpackBlock.LIT, lit), Block.UPDATE_ALL);
-        }
+        BlockState updated = BackpackLantern.placedLight(getBlockState(), backpackStack);
+        if (updated != getBlockState()) level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
     }
 
+    private boolean refreshLight;
+
     public void syncTier() {
+        // Old placed copper backpacks load with the default material until attached to the world.
+        if (refreshLight && level != null) {
+            refreshLight = false;
+            syncLanternLight();
+        }
         // Upgrade already-placed backpacks from before tier-specific particles.
         if (level != null && !level.isClientSide() && backpackStack.getItem() instanceof BackpackItem item
                 && getBlockState().getValue(BackpackBlock.TIER) != item.getTier().ordinal()) {
@@ -102,7 +107,7 @@ public class BackpackBlockEntity extends BlockEntity implements WorldlyContainer
             backpackStack = stack.copy();
             backpackStack.setCount(1);
             inventory = new BackpackInventory(backpackStack, backpack.getTier().getSlotCount());
-            syncLanternLight();
+            refreshLight = true;
         }
     }
 
