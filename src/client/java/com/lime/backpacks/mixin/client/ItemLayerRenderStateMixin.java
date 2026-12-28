@@ -1,6 +1,7 @@
 package com.lime.backpacks.mixin.client;
 
 import com.lime.backpacks.client.LanternSwing;
+import com.lime.backpacks.client.LanternSprites;
 import com.lime.backpacks.client.LanternSwingRenderState;
 import java.util.ArrayList;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -40,7 +41,9 @@ abstract class ItemLayerRenderStateMixin {
         var state = (LanternSwingRenderState) this$0;
         LanternSwing.Pose pose = state.limesbackpacks$getLanternPose();
         boolean replaceDarkFaces = state.limesbackpacks$replaceDarkLanternFaces();
-        if ((pose == null && !replaceDarkFaces) || quads.isEmpty()) return quads;
+        Identifier variant = state.limesbackpacks$getLanternSprite();
+        if ((pose == null && !replaceDarkFaces && variant == null) || quads.isEmpty()) return quads;
+        var replacement = variant == null ? null : LanternSprites.resolve(variant);
 
         Matrix4f swing = pose == null ? null : pose.mount().transform(pose.direction());
         var moved = new ArrayList<BakedQuad>(quads.all().size());
@@ -48,6 +51,9 @@ abstract class ItemLayerRenderStateMixin {
             var material = quad.materialInfo();
             if (replaceDarkFaces && material.tintIndex() == limesbackpacks$replaceableLanternFace) continue;
             Identifier sprite = material.sprite().contents().name();
+            if (replacement != null && limesbackpacks$lantern.equals(sprite)) {
+                quad = LanternSprites.replace(quad, replacement);
+            }
             // The backpack and its cloth mount use other sprites. Both the dark
             // panes and the separate glowing pass get exactly the same motion.
             if (swing != null && (limesbackpacks$lantern.equals(sprite) || limesbackpacks$unlitPane.equals(sprite))) {

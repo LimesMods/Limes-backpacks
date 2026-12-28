@@ -49,9 +49,8 @@ public final class BackpackPlacement {
         int rotation = Math.floorMod(Math.round((playerYaw + 180.0f) / 45.0f), 8);
         if (!world.isClientSide()) {
             boolean placed = world.setBlock(placePos,
-                    ModBlocks.BACKPACK_BLOCK.defaultBlockState().setValue(BackpackBlock.ROTATION, rotation)
-                            .setValue(BackpackBlock.TIER, ((BackpackItem) source.getItem()).getTier().ordinal())
-                            .setValue(BackpackBlock.LIT, BackpackLantern.isEnabled(source)),
+                    BackpackLantern.placedLight(ModBlocks.BACKPACK_BLOCK.defaultBlockState().setValue(BackpackBlock.ROTATION, rotation)
+                            .setValue(BackpackBlock.TIER, ((BackpackItem) source.getItem()).getTier().ordinal()), source),
                     Block.UPDATE_ALL);
             if (!placed) return InteractionResult.FAIL;
             if (world.getBlockEntity(placePos) instanceof BackpackBlockEntity entity) {
