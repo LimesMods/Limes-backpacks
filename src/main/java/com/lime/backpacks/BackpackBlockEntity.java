@@ -46,15 +46,20 @@ public class BackpackBlockEntity extends BlockEntity implements SidedInventory {
         return backpackStack;
     }
 
-    private void syncLanternLight() {
+    void syncLanternLight() {
         if (world == null || world.isClient() || !getCachedState().contains(BackpackBlock.LIT)) return;
-        boolean lit = BackpackLantern.isEnabled(backpackStack);
-        if (getCachedState().get(BackpackBlock.LIT) != lit) {
-            world.setBlockState(pos, getCachedState().with(BackpackBlock.LIT, lit), Block.NOTIFY_ALL);
-        }
+        BlockState updated = BackpackLantern.placedLight(getCachedState(), backpackStack);
+        if (updated != getCachedState()) world.setBlockState(pos, updated, Block.NOTIFY_ALL);
     }
 
+    private boolean refreshLight;
+
     public void syncTier() {
+        // Old placed copper backpacks load with the default material until attached to the world.
+        if (refreshLight && world != null) {
+            refreshLight = false;
+            syncLanternLight();
+        }
         // Upgrade already-placed backpacks from before tier-specific particles.
         if (world != null && !world.isClient() && backpackStack.getItem() instanceof BackpackItem item
                 && getCachedState().get(BackpackBlock.TIER) != item.getTier().ordinal()) {
@@ -105,7 +110,7 @@ public class BackpackBlockEntity extends BlockEntity implements SidedInventory {
             backpackStack = stack.copy();
             backpackStack.setCount(1);
             inventory = new BackpackInventory(backpackStack, backpack.getTier().getSlotCount());
-            syncLanternLight();
+            refreshLight = true;
         }
     }
 

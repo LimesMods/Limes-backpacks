@@ -68,7 +68,7 @@ public abstract class HeldItemRendererMixin {
         if (model == null) return;
 
         MinecraftClient client = MinecraftClient.getInstance();
-        ItemStack lantern = new ItemStack(Items.LANTERN);
+        ItemStack lantern = new ItemStack(BackpackLantern.item(stack));
         lantern.set(DataComponentTypes.ITEM_MODEL, model);
         limesbackpacks$lanternGlow.clear();
         client.getItemModelManager().updateForLivingEntity(

@@ -7,10 +7,52 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.fabricmc.loader.api.FabricLoader;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.block.BlockState;
 
 public final class BackpackLantern {
     private static final String ENABLED_KEY = "limesbackpacks:lantern_enabled";
+    private static final String TYPE_KEY = "limesbackpacks:lantern";
+    private static final Map<String, Item> TYPES = new HashMap<>();
+
+    static {
+        TYPES.put("lantern", Items.LANTERN);
+        TYPES.put("soul_lantern", Items.SOUL_LANTERN);
+        for (Item item : java.util.List.of(Items.COPPER_LANTERNS.unaffected(), Items.COPPER_LANTERNS.exposed(), Items.COPPER_LANTERNS.weathered(), Items.COPPER_LANTERNS.oxidized(), Items.COPPER_LANTERNS.waxed(), Items.COPPER_LANTERNS.waxedExposed(), Items.COPPER_LANTERNS.waxedWeathered(), Items.COPPER_LANTERNS.waxedOxidized())) {
+            TYPES.put(Registries.ITEM.getId(item).getPath(), item);
+        }
+    }
+
     private BackpackLantern() {}
+
+    public static boolean accepts(Item item) {
+        return TYPES.containsValue(item);
+    }
+
+    public static Item item(ItemStack stack) {
+        var data = stack.get(DataComponentTypes.CUSTOM_DATA);
+        if (data == null) return Items.LANTERN;
+        return TYPES.getOrDefault(data.copyNbt().getString(TYPE_KEY, "lantern"), Items.LANTERN);
+    }
+
+    static void attach(ItemStack stack, Item item) {
+        if (!hasLantern(stack) || !accepts(item)) return;
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, tag -> {
+            if (item == Items.LANTERN) tag.remove(TYPE_KEY);
+            else tag.putString(TYPE_KEY, Registries.ITEM.getId(item).getPath());
+        });
+    }
+
+    static BlockState placedLight(BlockState state, ItemStack stack) {
+        Item type = hasLantern(stack) ? item(stack) : Items.LANTERN;
+        return state.with(BackpackBlock.LIT, isEnabled(stack))
+                .with(BackpackBlock.SOUL, type == Items.SOUL_LANTERN)
+                .with(BackpackBlock.COPPER, type != Items.LANTERN && type != Items.SOUL_LANTERN);
+    }
 
     public static boolean hasLantern(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() instanceof BackpackItem backpack

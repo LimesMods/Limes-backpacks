@@ -52,6 +52,16 @@ public class BackpackUpgradeRecipe implements CraftingRecipe {
     @Override
     public ItemStack craft(CraftingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
         ItemStack result = delegate.craft(input, lookup);
+        if (BackpackLantern.hasLantern(result)) {
+            for (int i = 0; i < input.size(); i++) {
+                ItemStack ingredient = input.getStackInSlot(i);
+                if (BackpackLantern.hasLantern(ingredient)) {
+                    BackpackLantern.attach(result, BackpackLantern.item(ingredient));
+                } else if (BackpackLantern.accepts(ingredient.getItem())) {
+                    BackpackLantern.attach(result, ingredient.getItem());
+                }
+            }
+        }
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getStackInSlot(i);
             if (stack.getItem() instanceof BackpackItem) {

@@ -22,7 +22,7 @@ public final class ModBlocks {
                     .registryKey(blockKey("placed_backpack"))
                     .strength(0.5f)
                     .sounds(BACKPACK_SOUNDS)
-                    .luminance(state -> state.get(BackpackBlock.LIT) ? 15 : 0)
+                    .luminance(state -> state.get(BackpackBlock.LIT) ? (state.get(BackpackBlock.SOUL) ? 10 : 15) : 0)
                     .dynamicBounds()
                     .nonOpaque()));
 

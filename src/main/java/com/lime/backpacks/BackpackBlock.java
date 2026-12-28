@@ -16,18 +16,34 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.random.Random;
 
 public class BackpackBlock extends BlockWithEntity {
     public static final IntProperty ROTATION = IntProperty.of("rotation", 0, 7);
     public static final IntProperty TIER = IntProperty.of("tier", 0, 5);
     public static final BooleanProperty LIT = BooleanProperty.of("lit");
 
+    public static final BooleanProperty COPPER = BooleanProperty.of("copper");
+    public static final BooleanProperty SOUL = BooleanProperty.of("soul");
+
+    @Override
+    protected boolean hasRandomTicks(BlockState state) {
+        return state.get(TIER) >= BackpackTier.DIAMOND.ordinal();
+    }
+
+    @Override
+    protected void randomTick(BlockState state, ServerWorld level, BlockPos pos, Random random) {
+        if (level.getBlockEntity(pos) instanceof BackpackBlockEntity bag
+                && LanternInteraction.age(bag.getBackpack(), level, pos, random)) bag.markDirty();
+    }
+
     public BackpackBlock(Settings settings) {
         super(settings);
         setDefaultState(getStateManager().getDefaultState()
                 .with(ROTATION, 0)
                 .with(TIER, 0)
-                .with(LIT, false));
+                .with(COPPER, false).with(SOUL, false).with(LIT, false));
     }
 
     @Override
@@ -37,7 +53,7 @@ public class BackpackBlock extends BlockWithEntity {
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(ROTATION, TIER, LIT);
+        builder.add(ROTATION, TIER, LIT, SOUL, COPPER);
     }
 
     @Override

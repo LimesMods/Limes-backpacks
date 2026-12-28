@@ -4,6 +4,7 @@ import com.lime.backpacks.QuiverAmmo;
 import com.lime.backpacks.client.BackpackTints;
 import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.QuiverUser;
+import com.lime.backpacks.client.LanternSprites;
 import com.lime.backpacks.client.LanternSwing;
 import com.lime.backpacks.client.LanternSwingRenderState;
 import net.minecraft.client.MinecraftClient;
@@ -37,7 +38,22 @@ public abstract class QuiverItemModelMixin {
     @ModifyVariable(method = "update", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 1)
     private ItemStack limesbackpacks$chooseQuiver(ItemStack stack, ItemRenderState state, ItemStack original,
                                                ItemDisplayContext display, World world, HeldItemContext context, int seed) {
-        return BackpackTints.render(limesbackpacks$selectModel(stack, display, context));
+        Identifier sprite = LanternSprites.forStack(stack);
+        if (state != null) {
+            ((LanternSwingRenderState) state).limesbackpacks$setLanternSprite(sprite);
+            // The GUI caches icons before the lantern texture is swapped at submission.
+            if (sprite != null) state.addModelKey(sprite);
+        }
+        var rendered = BackpackTints.render(limesbackpacks$selectModel(stack, display, context));
+        if (sprite == null || !sprite.getPath().endsWith("copper_lantern")) return rendered;
+        var model = rendered.get(DataComponentTypes.ITEM_MODEL);
+        if (model == null || !model.getNamespace().equals("limesbackpacks")) return rendered;
+        String path = model.getPath();
+        if (path.startsWith("dyed/")) path = path.substring(5);
+        if (!path.startsWith("diamond_backpack") && !path.startsWith("netherite_backpack")) return rendered;
+        var copper = rendered == stack ? stack.copy() : rendered;
+        copper.set(DataComponentTypes.ITEM_MODEL, Identifier.of("limesbackpacks", "copper_lantern/" + model.getPath()));
+        return copper;
     }
 
     @org.spongepowered.asm.mixin.Unique

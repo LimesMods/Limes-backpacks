@@ -50,7 +50,7 @@ public final class BackpackBlockEntityRenderer
 
             Identifier glowModel = lanternGlowModel(backpack);
             if (glowModel != null) {
-                ItemStack lantern = new ItemStack(Items.LANTERN);
+                ItemStack lantern = new ItemStack(BackpackLantern.item(backpack));
                 lantern.set(DataComponentTypes.ITEM_MODEL, glowModel);
                 itemModelManager.clearAndUpdate(state.lanternGlowRenderState, lantern,
                         ItemDisplayContext.GROUND, entity.getWorld(), null, 0);

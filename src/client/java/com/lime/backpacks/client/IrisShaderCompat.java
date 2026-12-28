@@ -62,11 +62,14 @@ public final class IrisShaderCompat {
         }
     }
 
-    /**
-     * Gives a placed, lit backpack the same block-light classification as a
-     * vanilla lantern. This controls Complementary's emitted light color; the
-     * glow-only item model below still controls which visible faces bloom.
-     */
+    public static String shaderPackName() {
+        try {
+            return (String) Class.forName("net.irisshaders.iris.Iris").getMethod("getCurrentPackName").invoke(null);
+        } catch (ReflectiveOperationException ignored) {
+            return null;
+        }
+    }
+
     public static Object2IntMap<BlockState> addLanternMaterial(Object2IntMap<BlockState> mapping) {
         if (mapping == null) return null;
 
@@ -85,16 +88,19 @@ public final class IrisShaderCompat {
             return mapping;
         }
 
+        int soulId = mapping.getOrDefault(Blocks.SOUL_LANTERN.getDefaultState(), materialId);
+        int copperId = mapping.getOrDefault(Blocks.COPPER_LANTERNS.unaffected().getDefaultState(), materialId);
         int mappedStates = 0;
         for (BlockState backpackState : ModBlocks.BACKPACK_BLOCK.getStateManager().getStates()) {
             if (backpackState.get(BackpackBlock.LIT)) {
-                mapping.put(backpackState, materialId);
+                mapping.put(backpackState, backpackState.get(BackpackBlock.SOUL) ? soulId
+                        : backpackState.get(BackpackBlock.COPPER) ? copperId : materialId);
                 mappedStates++;
             }
         }
         if (!blockMaterialLogged) {
-            LOGGER.info("Mapped {} lit backpack block states to Iris lantern material {}.",
-                    mappedStates, materialId);
+            LOGGER.info("Mapped {} lit backpack states to Iris lantern materials regular={}, soul={}, copper={}.",
+                    mappedStates, materialId, soulId, copperId);
             blockMaterialLogged = true;
         }
         return mapping;

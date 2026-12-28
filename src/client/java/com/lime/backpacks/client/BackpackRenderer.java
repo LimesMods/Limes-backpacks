@@ -69,7 +69,7 @@ public class BackpackRenderer implements TrinketRenderer {
 
         Identifier glowModel = lanternGlowModel(stack);
         if (glowModel != null) {
-            ItemStack lantern = new ItemStack(Items.LANTERN);
+            ItemStack lantern = new ItemStack(BackpackLantern.item(stack));
             lantern.set(DataComponentTypes.ITEM_MODEL, glowModel);
             mc.getItemModelManager().clearAndUpdate(
                     lanternGlowRenderState,

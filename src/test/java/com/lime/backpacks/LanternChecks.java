@@ -37,6 +37,8 @@ public final class LanternChecks {
         checkShaderMaterialIsolation();
         checkLanternSwing();
         checkLanternBaseModel();
+        checkVariantSprites();
+        checkCopperFrames();
         checkLanternFaceReplacement();
         if (FabricLoader.getInstance().isModLoaded("modmenu")) {
             checkLanternOptionsFactory();
@@ -382,6 +384,100 @@ public final class LanternChecks {
         }
     }
 
+    private static void checkCopperFrames() throws IOException {
+        for (String tier : List.of("diamond_backpack", "netherite_backpack")) {
+            String prefix = "copper_lantern/" + tier;
+            var glow = readModelElements(prefix + "_lantern_glow");
+            check(glow.size() == 4, "Copper overlay must only contain glass");
+            for (var element : glow) {
+                var pane = element.getAsJsonObject();
+                var face = pane.getAsJsonObject("faces").entrySet().iterator().next().getValue().getAsJsonObject();
+                check(pane.get("light_emission").getAsInt() == 15
+                        && face.get("uv").equals(JsonParser.parseString("[1,3,5,8]")), "Copper glow extends onto metal");
+            }
+            var base = readModelElements(prefix + "_unlit");
+            var faces = lanternFaces(base, true);
+            check(faces.size() == 24, "Copper frame lost metal when lit");
+            faces.addAll(lanternFaces(glow, false));
+            checkNoLanternOverlap(prefix, faces);
+            for (var element : base) {
+                var cube = element.getAsJsonObject();
+                String part = cube.get("name").getAsString();
+                if (!part.startsWith("lantern_frame_")) continue;
+                for (var entry : cube.getAsJsonObject("faces").entrySet()) {
+                    var uv = entry.getValue().getAsJsonObject().getAsJsonArray("uv");
+                    if (part.startsWith("lantern_frame_strip_")) {
+                        check(uv.get(1).getAsInt() == 3 && uv.get(3).getAsInt() == 8
+                                && (uv.get(0).getAsInt() == 0 || uv.get(0).getAsInt() == 5), "Wrong copper strip pixels");
+                    } else if (part.endsWith("dark_band")) {
+                        check(uv.equals(JsonParser.parseString("[1,1,5,2]")), "Wrong copper cap band");
+                    }
+                }
+            }
+        }
+        System.out.println("PASS: copper lantern metal stays separate from the four glowing panes.");
+    }
+
+    private static void checkVariantSprites() throws Exception {
+        var loader = LanternChecks.class.getClassLoader();
+        var type = Class.forName("net.minecraft.client.item.ItemModelManager", false, loader);
+        var manager = Class.forName("net.minecraft.client.render.model.BakedModelManager", false, loader);
+        var models = manager.getConstructors()[0].newInstance(null, null, null);
+        var resolver = type.getConstructor(manager).newInstance(models);
+        var choose = java.util.Arrays.stream(type.getDeclaredMethods())
+                .filter(method -> method.getName().contains("limesbackpacks$chooseQuiver"))
+                .findFirst().orElseThrow();
+        choose.setAccessible(true);
+        var stateType = Class.forName("net.minecraft.client.render.item.ItemRenderState", true, loader);
+        var state = stateType.getConstructor().newInstance();
+        var sprite = Class.forName("com.lime.backpacks.client.LanternSwingRenderState", true, loader)
+                .getMethod("limesbackpacks$getLanternSprite");
+        // Check the lookup key against the client registry without creating a GPU device.
+        var atlas = Class.forName("com.lime.backpacks.client.LanternSprites", true, loader)
+                .getDeclaredField("ITEM_ATLAS");
+        atlas.setAccessible(true);
+        check("minecraft:items".equals(atlas.get(null).toString()), "Invalid item atlas lookup");
+        var tracking = Class.forName("net.minecraft.client.render.item.KeyedItemRenderState", true, loader);
+        var identity = tracking.getMethod("getModelKey");
+        var variants = new ArrayList<>(java.util.List.of(Items.COPPER_LANTERNS.unaffected(), Items.COPPER_LANTERNS.exposed(), Items.COPPER_LANTERNS.weathered(), Items.COPPER_LANTERNS.oxidized(), Items.COPPER_LANTERNS.waxed(), Items.COPPER_LANTERNS.waxedExposed(), Items.COPPER_LANTERNS.waxedWeathered(), Items.COPPER_LANTERNS.waxedOxidized()));
+        variants.add(Items.SOUL_LANTERN);
+        variants.add(Items.LANTERN);
+        for (var pack : List.of(ModItems.DIAMOND_BACKPACK, ModItems.NETHERITE_BACKPACK)) {
+            var bag = new ItemStack(pack);
+            var icons = new java.util.HashMap<Object, String>();
+            for (var item : variants) {
+                BackpackLantern.attach(bag, Items.LANTERN);
+                BackpackLantern.attach(bag, item);
+                var overlay = new ItemStack(item);
+                overlay.set(net.minecraft.component.DataComponentTypes.ITEM_MODEL,
+                        net.minecraft.util.Identifier.of("limesbackpacks", pack == ModItems.NETHERITE_BACKPACK ? "netherite_backpack_lantern_glow" : "diamond_backpack_lantern_glow"));
+                var path = net.minecraft.registry.Registries.ITEM.getId(item).getPath().replace("waxed_", "");
+                // The GUI atlas caches identical models together. Simulate adjacent slots
+                // with matching tier, tint and contents and only the attached lantern changed.
+                var slot = tracking.getConstructor().newInstance();
+                var icon = bag.copy();
+                choose.invoke(resolver, icon, slot, icon, net.minecraft.item.ItemDisplayContext.FIXED, null, null, 0);
+                var previous = icons.putIfAbsent(identity.invoke(slot), path);
+                check(previous == null || previous.equals(path),
+                        "Inventory icon collision on " + pack + " between " + previous + " and " + path);
+                for (var stack : List.of(bag, overlay)) {
+                    var selected = (ItemStack) choose.invoke(resolver, stack, state, stack, net.minecraft.item.ItemDisplayContext.NONE, null, null, 0);
+                    var id = selected.get(net.minecraft.component.DataComponentTypes.ITEM_MODEL);
+                    if (stack == overlay || id != null) {
+                        check(id.getPath().startsWith("copper_lantern/") == path.endsWith("copper_lantern"), "Wrong frame for " + path);
+                    }
+                    var actual = sprite.invoke(state);
+                    check(item == Items.LANTERN ? actual == null : ("limesbackpacks:item/" + path).equals(String.valueOf(actual)),
+                            "Wrong lantern sprite " + actual + " for " + path);
+                    stateType.getMethod("clear").invoke(state);
+                    check(sprite.invoke(state) == null, "Lantern texture leaked into another draw");
+                }
+            }
+            check(icons.size() == 6, "Waxed lanterns should reuse their matching copper icons");
+        }
+        System.out.println("PASS: registered item atlas and all ten lantern frame and glow textures on both tiers.");
+    }
+
     private static void checkLanternBaseModel() throws Exception {
         var loader = LanternChecks.class.getClassLoader();
         var type = Class.forName("net.minecraft.client.item.ItemModelManager", false, loader);
@@ -465,24 +561,89 @@ public final class LanternChecks {
                     "Missing hand glow injection: " + target);
         }
         var choose = Class.forName("com.lime.backpacks.client.CarriedLanternLight").getMethod(
-                "useLantern", net.minecraft.util.Hand.class, ItemStack.class, ItemStack.class,
-                boolean.class, int.class);
+                "select", net.minecraft.util.Hand.class, ItemStack.class, ItemStack.class,
+                ItemStack.class, int.class);
         var main = net.minecraft.util.Hand.MAIN_HAND;
         var off = net.minecraft.util.Hand.OFF_HAND;
         var empty = ItemStack.EMPTY;
-        for (var item : new net.minecraft.item.Item[]{ModItems.DIAMOND_BACKPACK, ModItems.NETHERITE_BACKPACK}) {
-            var bag = new ItemStack(item);
-            check((boolean) choose.invoke(null, main, bag, empty, false, 0), "Held bag lacks shader light");
-            check((boolean) choose.invoke(null, off, empty, bag, false, 0), "Offhand bag lacks shader light");
-            check(!(boolean) choose.invoke(null, off, bag, empty, true, 0), "Worn/held light doubled");
-            BackpackLantern.toggle(bag);
-            check(!(boolean) choose.invoke(null, main, bag, empty, false, 0), "Disabled bag still lights shaders");
+        var variants = new ArrayList<>(java.util.List.of(Items.COPPER_LANTERNS.unaffected(), Items.COPPER_LANTERNS.exposed(), Items.COPPER_LANTERNS.weathered(), Items.COPPER_LANTERNS.oxidized(), Items.COPPER_LANTERNS.waxed(), Items.COPPER_LANTERNS.waxedExposed(), Items.COPPER_LANTERNS.waxedWeathered(), Items.COPPER_LANTERNS.waxedOxidized()));
+        variants.add(Items.LANTERN);
+        variants.add(Items.SOUL_LANTERN);
+        var shaderId = Class.forName("com.lime.backpacks.client.CarriedLanternLight").getMethod(
+                "shaderId", int.class, boolean.class, String.class);
+        String pack = "ComplementaryUnbound_r5.9.3 + EuphoriaPatches_1.10.5";
+        for (int id : new int[]{44012, 44029, 44084, 0}) {
+            int expected = id == 44029 ? 44075 : id == 44084 ? 44008 : id;
+            check((int) shaderId.invoke(null, id, true, pack) == expected, "Wrong Complementary worn light");
+            check((int) shaderId.invoke(null, id, false, pack) == id, "Handheld color changed");
+            check((int) shaderId.invoke(null, id, true, "Other") == id, "Another shader changed");
+            check((int) shaderId.invoke(null, id, true, null) == id, "Missing shader fallback");
         }
-        check((boolean) choose.invoke(null, off, empty, empty, true, 0), "Back slot lacks shader light");
-        check(!(boolean) choose.invoke(null, main, empty, empty, true, 0), "Worn light occupies both channels");
-        check(!(boolean) choose.invoke(null, off, empty, empty, false, 0), "Removed backpack still lights shaders");
-        check(!(boolean) choose.invoke(null, off, empty, new ItemStack(Items.LANTERN), true, 15),
-                "Worn lantern replaces full-strength held light");
+        var palette = shaderId.getDeclaringClass();
+        var tune = palette.getMethod("tuneHeldLight", com.google.common.collect.ImmutableList.class);
+        var original = com.google.common.collect.ImmutableList.of(
+                "vec3 heldLightCol2 = GetSpecialBlocklightColor(heldItemId2 - 44000).rgb;");
+        var tuned = tune.invoke(null, original);
+        check(tuned.toString().contains("44991") && tuned.toString().contains("44992"), "Missing worn colors");
+        check((int) shaderId.invoke(null, 44029, true, pack) == 44991, "Soul palette inactive");
+        check((int) shaderId.invoke(null, 44084, true, pack) == 44992, "Copper palette inactive");
+        check((int) shaderId.invoke(null, 44084, false, pack) == 44084, "Held palette changed");
+        check((int) shaderId.invoke(null, 44029, true, "Other") == 44029, "Changed another shader");
+        palette.getMethod("resetPalette").invoke(null);
+        String shaderPath = System.getenv("LIMES_TEST_SHADER_DIR");
+        if (shaderPath != null && FabricLoader.getInstance().isModLoaded("iris")) {
+            // The standalone test launcher skips Iris client initialization.
+            var config = Class.forName("net.irisshaders.iris.Iris").getDeclaredField("irisConfig");
+            config.setAccessible(true);
+            if (config.get(null) == null) {
+                var root = java.nio.file.Path.of("build", "iris-test");
+                config.set(null, config.getType().getConstructor(java.nio.file.Path.class, java.nio.file.Path.class)
+                        .newInstance(root.resolve("iris.properties"), root.resolve("iris-excluded.json")));
+            }
+            String prefix = "net.irisshaders.iris.shaderpack.include.";
+            var pathType = Class.forName(prefix + "AbsolutePackPath");
+            var path = pathType.getMethod("fromAbsolutePath", String.class).invoke(null, "/lib/lighting/heldLighting.glsl");
+            var graphType = Class.forName(prefix + "IncludeGraph");
+            var graph = graphType.getConstructor(java.nio.file.Path.class, com.google.common.collect.ImmutableList.class,
+                    boolean.class).newInstance(java.nio.file.Path.of(shaderPath),
+                    com.google.common.collect.ImmutableList.of(path), false);
+            var processorType = Class.forName(prefix + "IncludeProcessor");
+            var processor = processorType.getConstructor(graphType).newInstance(graph);
+            var result = processorType.getMethod("getIncludedFile", pathType).invoke(processor, path);
+            check(result.toString().contains("heldItemId2 == 44991 ? vec3(0.035, 0.9285, 1.0)")
+                    && result.toString().contains("heldItemId2 == 44992 ? vec3(0.79, 1.30, 0.91)"),
+                    "Iris did not apply the worn palette to the installed shader");
+            System.out.println("PASS: Iris loaded the tuned worn palette from the installed shader include.");
+        }
+        var materials = new it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<net.minecraft.block.BlockState>();
+        for (var variant : variants) {
+            var block = net.minecraft.block.Block.getBlockFromItem(variant);
+            materials.put(block.getDefaultState(), variant == Items.LANTERN ? 10560 : variant == Items.SOUL_LANTERN ? 10564 : 10988);
+        }
+        Class.forName("com.lime.backpacks.client.IrisShaderCompat").getMethod("addLanternMaterial",
+                it.unimi.dsi.fastutil.objects.Object2IntMap.class).invoke(null, materials);
+        for (var item : List.of(ModItems.DIAMOND_BACKPACK, ModItems.NETHERITE_BACKPACK)) {
+            var bag = new ItemStack(item);
+            for (var variant : variants) {
+                BackpackLantern.attach(bag, variant);
+                check(choose.invoke(null, main, bag, empty, empty, 0) == variant, "Wrong main light");
+                check(choose.invoke(null, off, empty, bag, empty, 0) == variant, "Wrong offhand light");
+                check(choose.invoke(null, off, empty, empty, bag, 0) == variant, "Wrong worn light");
+                var state = BackpackLantern.placedLight(ModBlocks.BACKPACK_BLOCK.getDefaultState(), bag);
+                check(materials.getInt(state) == materials.getInt(net.minecraft.block.Block.getBlockFromItem(variant)
+                        .getDefaultState()), "Wrong placed shader material for " + variant);
+                check(choose.invoke(null, off, bag, empty, bag, 0) == null, "Worn/held light doubled");
+                check(choose.invoke(null, main, empty, empty, bag, 0) == null, "Worn light occupies both channels");
+                check(choose.invoke(null, off, empty, new ItemStack(Items.LANTERN), bag, 15) == null,
+                        "Worn lantern replaces full-strength held light");
+                BackpackLantern.toggle(bag);
+                check(choose.invoke(null, main, bag, empty, empty, 0) == null, "Disabled bag still lights shaders");
+                check(choose.invoke(null, off, empty, empty, bag, 0) == null, "Disabled worn light");
+                check(!materials.containsKey(BackpackLantern.placedLight(state, bag)), "Disabled placed shader light");
+                BackpackLantern.toggle(bag);
+            }
+        }
+        check(choose.invoke(null, off, empty, empty, empty, 0) == null, "Removed backpack still lights shaders");
         if (FabricLoader.getInstance().isModLoaded("iris")) {
             var supplier = Class.forName("net.irisshaders.iris.uniforms.IdMapUniforms$HeldItemSupplier",
                     false, LanternChecks.class.getClassLoader());
@@ -521,11 +682,14 @@ public final class LanternChecks {
         var blockMaterials = new it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap<net.minecraft.block.BlockState>();
         blockMaterials.defaultReturnValue(-1);
         blockMaterials.put(net.minecraft.block.Blocks.LANTERN.getDefaultState(), 10562);
+        blockMaterials.put(net.minecraft.block.Blocks.SOUL_LANTERN.getDefaultState(), 10564);
+        blockMaterials.put(net.minecraft.block.Blocks.COPPER_LANTERNS.unaffected().getDefaultState(), 10988);
         com.lime.backpacks.client.IrisShaderCompat.addLanternMaterial(blockMaterials);
         int litStates = 0;
         for (var state : ModBlocks.BACKPACK_BLOCK.getStateManager().getStates()) {
             if (state.get(BackpackBlock.LIT)) {
-                check(blockMaterials.getInt(state) == 10562,
+                int expected = state.get(BackpackBlock.SOUL) ? 10564 : state.get(BackpackBlock.COPPER) ? 10988 : 10562;
+                check(blockMaterials.getInt(state) == expected,
                         "Lit placed backpack did not inherit vanilla lantern light color");
                 litStates++;
             } else {
@@ -533,7 +697,7 @@ public final class LanternChecks {
                         "Unlit placed backpack received lantern light material");
             }
         }
-        check(litStates == 48, "Expected 48 lit placed-backpack states");
+        check(litStates == 192, "Expected 192 lit placed-backpack states");
         if (FabricLoader.getInstance().isModLoaded("iris")) {
             var namespacedId = Class.forName(
                     "net.irisshaders.iris.shaderpack.materialmap.NamespacedId");

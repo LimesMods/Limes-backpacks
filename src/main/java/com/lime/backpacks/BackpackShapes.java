@@ -10,6 +10,14 @@ import java.util.ArrayList;
 
 /** Uses the same mesh vertices and centering as the placed item renderer. */
 public final class BackpackShapes {
+    private static final Vector3f[] LAMPS = new Vector3f[BackpackTier.values().length];
+
+    static Vector3f lanternPoint(BackpackTier tier, int rotation, float x, float y, float z) {
+        get(tier, rotation);
+        return new Vector3f(LAMPS[tier.ordinal()]).add(x, y, z).div(16)
+                .rotateY((float) Math.toRadians(BackpackPlacement.modelRotationDegrees(rotation))).add(.5f, 0, .5f);
+    }
+
     private static final VoxelShape[][] SHAPES = new VoxelShape[6][8];
 
     public static synchronized VoxelShape get(BackpackTier tier, int rotation) {
@@ -21,11 +29,17 @@ public final class BackpackShapes {
         String path = "/assets/limesbackpacks/models/item/" + tier.getId() + "_backpack_worn.json";
         try (var stream = BackpackShapes.class.getResourceAsStream(path)) {
             var model = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+            Vector3f lamp = null;
             var vertices = new ArrayList<Vector3f>();
             for (var entry : model.getAsJsonArray("elements")) {
                 var element = entry.getAsJsonObject();
                 var from = element.getAsJsonArray("from");
                 var to = element.getAsJsonArray("to");
+                if (element.has("name") && "vanilla_lantern_0".equals(element.get("name").getAsString())) {
+                    lamp = new Vector3f();
+                    for (int axis = 0; axis < 3; axis++)
+                        lamp.setComponent(axis, (from.get(axis).getAsFloat() + to.get(axis).getAsFloat()) / 2);
+                }
                 for (int corner = 0; corner < 8; corner++) {
                     Vector3f v = new Vector3f();
                     for (int axis = 0; axis < 3; axis++)
@@ -51,6 +65,7 @@ public final class BackpackShapes {
             vertices.forEach(v -> { min.min(v); max.max(v); });
             var center = new Vector3f((min.x + max.x) / 2, min.y, (min.z + max.z) / 2);
             // Ground scale .5 multiplied by renderer scale 2 gives model pixels / 16.
+            if (lamp != null) LAMPS[tier.ordinal()] = lamp.sub(center);
             for (int rotation = 0; rotation < 8; rotation++) {
                 Vector3f low = new Vector3f(Float.POSITIVE_INFINITY), high = new Vector3f(Float.NEGATIVE_INFINITY);
                 float angle = (float) Math.toRadians(BackpackPlacement.modelRotationDegrees(rotation));

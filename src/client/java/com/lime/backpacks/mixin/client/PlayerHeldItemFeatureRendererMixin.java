@@ -61,7 +61,7 @@ public abstract class PlayerHeldItemFeatureRendererMixin {
         Identifier model = lanternModel(stack);
         if (model == null) return;
 
-        ItemStack lantern = new ItemStack(Items.LANTERN);
+        ItemStack lantern = new ItemStack(BackpackLantern.item(stack));
         lantern.set(DataComponentTypes.ITEM_MODEL, model);
         limesbackpacks$lanternGlow.clear();
         MinecraftClient.getInstance().getItemModelManager().clearAndUpdate(
