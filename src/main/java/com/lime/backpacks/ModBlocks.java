@@ -23,7 +23,8 @@ public final class ModBlocks {
                     .setId(blockKey("placed_backpack"))
                     .strength(0.5f)
                     .sound(BACKPACK_SOUNDS)
-                    .lightLevel(state -> state.getValue(BackpackBlock.LIT) ? 15 : 0)
+                    .lightLevel(state -> !state.getValue(BackpackBlock.LIT) ? 0
+                            : state.getValue(BackpackBlock.SOUL) ? 10 : 15)
                     .dynamicShape()
                     .noOcclusion()));
 
