@@ -20,6 +20,45 @@ public class BackpackScreen extends HandledScreen<BackpackScreenHandler> {
         this.playerInventoryTitleY = this.backgroundHeight - 92;
     }
 
+    // The clasp extends four pixels above the panel. Keep a little space around it.
+    private float panelScale() {
+        return Math.min(1.0f, Math.min(width / (backgroundWidth + 12.0f), height / (backgroundHeight + 12.0f)));
+    }
+
+    private void beginPanel(DrawContext context) {
+        var matrices = context.getMatrices();
+        matrices.pushMatrix();
+        float scale = panelScale();
+        matrices.translate(width * (1 - scale) / 2, height * (1 - scale) / 2);
+        matrices.scale(scale);
+    }
+
+    // Undo the centered transform for vanilla slot selection, dragging and outside clicks.
+    private double panelCoordinate(double position, int size) {
+        return (position - size / 2.0) / panelScale() + size / 2.0;
+    }
+
+    @Override
+    protected boolean isPointWithinBounds(int left, int top, int slotWidth, int slotHeight, double mouseX, double mouseY) {
+        return super.isPointWithinBounds(left, top, slotWidth, slotHeight,
+                panelCoordinate(mouseX, width), panelCoordinate(mouseY, height));
+    }
+
+    @Override
+    protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top) {
+        return super.isClickOutsideBounds(panelCoordinate(mouseX, width), panelCoordinate(mouseY, height), left, top);
+    }
+
+    @Override
+    public void renderMain(DrawContext context, int mouseX, int mouseY, float delta) {
+        beginPanel(context);
+        try {
+            super.renderMain(context, mouseX, mouseY, delta);
+        } finally {
+            context.getMatrices().popMatrix();
+        }
+    }
+
     @Override
     public boolean keyPressed(KeyInput input) {
         if (LimesBackpacksClient.OPEN_BACKPACK_KEY.matchesKey(input)) {
@@ -40,6 +79,15 @@ public class BackpackScreen extends HandledScreen<BackpackScreenHandler> {
 
     @Override
     protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+        beginPanel(context);
+        try {
+            drawPanel(context);
+        } finally {
+            context.getMatrices().popMatrix();
+        }
+    }
+
+    private void drawPanel(DrawContext context) {
         BackpackGuiTheme.Pixels pixels = (left, top, right, bottom, color) ->
                 context.fill(this.x + left, this.y + top, this.x + right, this.y + bottom, color);
         theme.drawPanel(pixels, handler.getRows());
