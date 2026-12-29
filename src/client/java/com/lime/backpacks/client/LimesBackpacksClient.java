@@ -59,6 +59,7 @@ public class LimesBackpacksClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             syncVisibility(client);
             LanternSwing.tick(client);
+            RemoteLanternLights.tick(client);
             while (TOGGLE_LANTERN_KEY.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null
                         && ClientPlayNetworking.canSend(ToggleBackpackLanternPayload.ID)) {
