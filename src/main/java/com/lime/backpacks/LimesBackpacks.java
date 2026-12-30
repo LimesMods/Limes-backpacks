@@ -1,6 +1,7 @@
 package com.lime.backpacks;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -13,6 +14,9 @@ public class LimesBackpacks implements ModInitializer {
     public void onInitialize() {
         ModItems.register();
         ModBlocks.register();
+        ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {
+            if (entity instanceof BackpackBlockEntity bag) bag.syncTier();
+        });
         ModItemGroups.register();
         ModRecipes.register();
         ModScreenHandlers.register();
