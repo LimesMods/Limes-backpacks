@@ -127,6 +127,7 @@ tasks.register('generateDyeModels', JavaExec) {
     mainClass = 'DyeModels'
     def assets = file('src/main/resources/assets/limesbackpacks')
     inputs.dir assets
+    inputs.file file('src/main/resources/assets/minecraft/atlases/items.json')
     outputs.dir dyeOutput
     args assets.absolutePath, dyeOutput.get().asFile.absolutePath
 }

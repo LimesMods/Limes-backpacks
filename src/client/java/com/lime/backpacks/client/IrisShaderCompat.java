@@ -101,4 +101,57 @@ public final class IrisShaderCompat {
         return mapping;
     }
 
+    // Iris assigns one material to every face in a block. While Sodium is writing the
+    // fabric, temporarily use ordinary terrain shading. The emitter belongs to this
+    // chunk worker. Always restore its actual material before emitting the lantern.
+    private record TerrainAccess(Method originalQuad, java.lang.reflect.Field owner, java.lang.reflect.Field material) {
+        static TerrainAccess find() {
+            try {
+                var renderer = Class.forName("net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer");
+                var emitter = Class.forName("net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext$BlockEmitter");
+                var original = Class.forName("net.caffeinemc.mods.sodium.client.render.frapi.wrapper.MutableQuadViewWrapper")
+                        .getMethod("getOriginal");
+                var owner = emitter.getDeclaredField("this$0");
+                var material = renderer.getDeclaredField("blockId");
+                if (material.getType() == int.class && owner.trySetAccessible() && material.trySetAccessible()) {
+                    return new TerrainAccess(original, owner, material);
+                }
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+                // Optional integration. Other renderers still get normal Fabric quads.
+            }
+            return null;
+        }
+    }
+
+    private static final class Terrain {
+        static final TerrainAccess ACCESS = TerrainAccess.find();
+    }
+
+    static void emitFabric(Object emitter, Runnable emit) {
+        var access = Terrain.ACCESS;
+        if (access != null && access.originalQuad.getDeclaringClass().isInstance(emitter)) {
+            try {
+                Object quad = access.originalQuad.invoke(emitter);
+                if (!access.owner.getDeclaringClass().isInstance(quad)) {
+                    emit.run();
+                    return;
+                }
+                Object renderer = access.owner.get(quad);
+                if (access.material.getDeclaringClass().isInstance(renderer)) {
+                    int original = access.material.getInt(renderer);
+                    access.material.setInt(renderer, -1);
+                    try {
+                        emit.run();
+                    } finally {
+                        access.material.setInt(renderer, original);
+                    }
+                    return;
+                }
+            } catch (ReflectiveOperationException ex) {
+                LOGGER.warn("Could not separate backpack and lantern terrain materials", ex);
+            }
+        }
+        emit.run();
+    }
+
 }

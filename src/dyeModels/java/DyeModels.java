@@ -296,5 +296,34 @@ public class DyeModels {
                 }
             }
         }
+        terrainAtlas();
     }
+
+    // Terrain meshes sample the block atlas. Give the same item sprites distinct block IDs
+    // so the normal item atlas and inventory rendering stay unchanged.
+    static void terrainAtlas() throws Exception {
+        var atlas = read("../minecraft/atlases/items.json");
+        var entries = atlas.getAsJsonArray("sources");
+        for (var entry : entries) {
+            var obj = entry.getAsJsonObject();
+            obj.addProperty("sprite", obj.get("sprite").getAsString().replace(PREFIX, PREFIX_BLOCK));
+        }
+        for (var root : List.of(source, output)) {
+            var dir = root.resolve("textures/item");
+            try (var files = Files.walk(dir)) {
+                for (var file : files.filter(p -> p.toString().endsWith(".png")).sorted().toList()) {
+                    String name = dir.relativize(file).toString().replace('\\', '/').replace(".png", "");
+                    var obj = new JsonObject();
+                    obj.addProperty("type", "minecraft:single");
+                    obj.addProperty("resource", PREFIX + name);
+                    obj.addProperty("sprite", PREFIX_BLOCK + name);
+                    entries.add(obj);
+                }
+            }
+        }
+        var dir = Files.createDirectories(output.resolveSibling("minecraft/atlases"));
+        Files.writeString(dir.resolve("blocks.json"), atlas.toString() + "\n");
+    }
+
+    static final String PREFIX_BLOCK = "limesbackpacks:block/placed/item/";
 }
