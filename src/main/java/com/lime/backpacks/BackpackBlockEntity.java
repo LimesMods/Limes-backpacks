@@ -36,7 +36,7 @@ public class BackpackBlockEntity extends BlockEntity implements WorldlyContainer
         this.backpackStack = stack.copy();
         this.backpackStack.setCount(1);
         this.inventory = new BackpackInventory(this.backpackStack, backpack.getTier().getSlotCount());
-        syncLanternLight();
+        syncTier();
         setChanged();
     }
 
@@ -50,19 +50,13 @@ public class BackpackBlockEntity extends BlockEntity implements WorldlyContainer
         if (updated != getBlockState()) level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
     }
 
-    private boolean refreshLight;
-
-    public void syncTier() {
-        // Old placed copper backpacks load with the default material until attached to the world.
-        if (refreshLight && level != null) {
-            refreshLight = false;
-            syncLanternLight();
-        }
-        // Upgrade already-placed backpacks from before tier-specific particles.
-        if (level != null && !level.isClientSide() && backpackStack.getItem() instanceof BackpackItem item
-                && getBlockState().getValue(BackpackBlock.TIER) != item.getTier().ordinal()) {
-            level.setBlock(worldPosition, getBlockState().setValue(BackpackBlock.TIER, item.getTier().ordinal()), 3);
-        }
+    // Repair legacy state once on load, and when the stored pack is replaced.
+    void syncTier() {
+        if (level == null || level.isClientSide() || !(backpackStack.getItem() instanceof BackpackItem item)) return;
+        BlockState state = getBlockState();
+        BlockState updated = BackpackLantern.placedLight(state, backpackStack)
+                .setValue(BackpackBlock.TIER, item.getTier().ordinal());
+        if (updated != state) level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
     }
 
     public ItemStack takeBackpack() {
@@ -108,7 +102,6 @@ public class BackpackBlockEntity extends BlockEntity implements WorldlyContainer
             backpackStack = stack.copy();
             backpackStack.setCount(1);
             inventory = new BackpackInventory(backpackStack, backpack.getTier().getSlotCount());
-            refreshLight = true;
         }
     }
 
