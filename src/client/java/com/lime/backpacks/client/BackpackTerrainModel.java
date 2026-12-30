@@ -20,6 +20,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperBlockState
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -175,6 +176,49 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
             layers.add(new Layer(geometry.computeIfAbsent(key, Builder::transform), colors.clone(), glow));
         }
 
+        // Only the two large north-facing metal panels use the handle pattern.
+        // Leave the small corner fittings, leather and the distinct netherite patch alone.
+        private static boolean isMetalHandle(BakedQuad face, Identifier id) {
+            String path = id.getPath();
+            return face.direction() == Direction.NORTH && id.getNamespace().equals("limesbackpacks")
+                    && (path.startsWith("item/dyed/trim_") || path.startsWith("item/armor_metal_"))
+                    && !path.equals("item/armor_metal_netherite")
+                    && Math.abs(face.position0().x() - face.position2().x()) > 1.5f / 16
+                    && Math.abs(face.position0().y() - face.position2().y()) > 0.8f / 16;
+        }
+
+        // Generated normals sample neighbouring texels within a quad. Keep each sample
+        // inside its original metal pixel, including the buckle with its 90 degree UVs.
+        // This runs once per cached mesh, never per frame.
+        private static void splitHandle(BakedQuad face, List<BakedQuad> result) {
+            boolean rotated = UVPair.unpackU(face.packedUV0()) != UVPair.unpackU(face.packedUV1());
+            int rows = rotated ? 4 : 2;
+            int columns = rotated ? 2 : 4;
+            for (int y = 0; y < rows; y++) {
+                for (int x = 0; x < columns; x++) {
+                    float left = (float) x / columns, right = (float) (x + 1) / columns;
+                    float top = (float) y / rows, bottom = (float) (y + 1) / rows;
+                    result.add(new BakedQuad(point(face, left, top), point(face, left, bottom),
+                            point(face, right, bottom), point(face, right, top),
+                            pixelUV(face, left, top, rotated), pixelUV(face, left, bottom, rotated),
+                            pixelUV(face, right, bottom, rotated), pixelUV(face, right, top, rotated),
+                            face.direction(), face.materialInfo()));
+                }
+            }
+        }
+
+        private static Vector3f point(BakedQuad face, float x, float y) {
+            return new Vector3f(face.position0()).lerp(face.position3(), x)
+                    .lerp(new Vector3f(face.position1()).lerp(face.position2(), x), y);
+        }
+
+        private static long pixelUV(BakedQuad face, float x, float y, boolean rotated) {
+            long start = face.packedUV0(), end = face.packedUV2();
+            float u = UVPair.unpackU(start), v = UVPair.unpackV(start);
+            return UVPair.pack(u + (UVPair.unpackU(end) - u) * (rotated ? y : x),
+                    v + (UVPair.unpackV(end) - v) * (rotated ? x : y));
+        }
+
         private static List<BakedQuad> transform(Geometry key) {
             var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
             var result = new ArrayList<BakedQuad>();
@@ -186,12 +230,17 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
                 if (id.getNamespace().equals("limesbackpacks") && id.getPath().startsWith("item/")) {
                     face = LanternSprites.replace(face, atlas.getSprite(id.withPrefix("block/placed/")));
                 }
-                result.add(new BakedQuad(matrix.transformPosition(new Vector3f(face.position0())),
+                var placed = new BakedQuad(matrix.transformPosition(new Vector3f(face.position0())),
                         matrix.transformPosition(new Vector3f(face.position1())),
                         matrix.transformPosition(new Vector3f(face.position2())),
                         matrix.transformPosition(new Vector3f(face.position3())),
                         face.packedUV0(), face.packedUV1(), face.packedUV2(), face.packedUV3(),
-                        Direction.rotate(matrix, face.direction()), face.materialInfo()));
+                        Direction.rotate(matrix, face.direction()), face.materialInfo());
+                if (isMetalHandle(face, id)) {
+                    splitHandle(placed, result);
+                } else {
+                    result.add(placed);
+                }
             }
             return List.copyOf(result);
         }
