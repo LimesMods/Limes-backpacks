@@ -6,7 +6,6 @@ import com.lime.backpacks.BackpackLantern;
 import com.lime.backpacks.ModItems;
 import com.lime.backpacks.QuiverAmmo;
 import net.minecraft.client.item.ItemModelManager;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
@@ -17,7 +16,8 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import java.util.WeakHashMap;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
@@ -25,6 +25,11 @@ import net.minecraft.util.math.Vec3d;
 public final class BackpackBlockEntityRenderer
         implements BlockEntityRenderer<BackpackBlockEntity, BackpackBlockEntityRenderState> {
     private final ItemModelManager itemModelManager;
+
+    // The client replaces the stack on every block entity update. Weak keys let
+    // unloaded chunks go, and a new renderer on resource reload drops all meshes.
+    private final WeakHashMap<ItemStack, PlacedBackpackModel> models = new WeakHashMap<>();
+    private final PlacedBackpackModel.Baker baker = new PlacedBackpackModel.Baker();
 
     public BackpackBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
         this.itemModelManager = context.itemModelManager();
@@ -41,28 +46,49 @@ public final class BackpackBlockEntityRenderer
                                   ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay) {
         BlockEntityRenderState.updateBlockEntityRenderState(entity, state, crumblingOverlay);
         state.rotation = entity.getCachedState().get(BackpackBlock.ROTATION);
-        state.itemRenderState.clear();
-        state.lanternGlowRenderState.clear();
-        if (entity.getWorld() != null && !entity.getBackpack().isEmpty()) {
-            ItemStack backpack = entity.getBackpack();
-            itemModelManager.clearAndUpdate(state.itemRenderState, backpackRenderStack(backpack),
+        ItemStack stack = entity.getBackpack();
+        state.model = null;
+        if (entity.getWorld() == null || stack.isEmpty()) return;
+        var model = models.get(stack);
+        if (model == null || !model.matches(stack)) {
+            var body = new PlacedBackpackModel.Part();
+            var glow = new PlacedBackpackModel.Part();
+            // The chosen quiver model (with or without arrows) stays cached
+            // until an inventory update changes the container component.
+            itemModelManager.clearAndUpdate(body, backpackRenderStack(stack),
                     ItemDisplayContext.GROUND, entity.getWorld(), null, 0);
-
-            Identifier glowModel = lanternGlowModel(backpack);
+            Identifier glowModel = lanternGlowModel(stack);
             if (glowModel != null) {
-                ItemStack lantern = new ItemStack(BackpackLantern.item(backpack));
+                ItemStack lantern = new ItemStack(BackpackLantern.item(stack));
                 lantern.set(DataComponentTypes.ITEM_MODEL, glowModel);
-                itemModelManager.clearAndUpdate(state.lanternGlowRenderState, lantern,
+                itemModelManager.clearAndUpdate(glow, lantern,
                         ItemDisplayContext.GROUND, entity.getWorld(), null, 0);
             }
+            model = baker.bake(stack, body, glow);
+            // The component-driven dye tints are marked animated by Minecraft,
+            // but are constant for this placed stack until its next update.
+            models.put(stack, model);
+        }
+        state.model = model;
+        double distance = entity.getPos().getSquaredDistanceFromCenter(cameraPos.x, cameraPos.y, cameraPos.z);
+        state.detail = 0;
+        if (distance >= 16 * 16) {
+            // Transform camera direction into the rotated model's local axes.
+            double yaw = Math.toRadians(com.lime.backpacks.BackpackPlacement.modelRotationDegrees(state.rotation));
+            double dx = cameraPos.x - entity.getPos().getX() - 0.5;
+            double dz = cameraPos.z - entity.getPos().getZ() - 0.5;
+            state.detail = (distance >= 32 * 32 ? 64 : 0)
+                    | away(Math.cos(yaw) * dx - Math.sin(yaw) * dz, Direction.WEST, Direction.EAST)
+                    | away(Math.sin(yaw) * dx + Math.cos(yaw) * dz, Direction.NORTH, Direction.SOUTH)
+                    | away(cameraPos.y - entity.getPos().getY() - 0.5, Direction.DOWN, Direction.UP);
         }
     }
 
-    /**
-     * Keep the backpack on its normal shader material. The lantern glow is
-     * rendered separately below using a vanilla lantern item identity, so only
-     * the glow receives Complementary's warm lantern material.
-     */
+    private static int away(double offset, Direction negative, Direction positive) {
+        if (Math.abs(offset) < 1.5) return 0;
+        return 1 << (offset > 0 ? negative : positive).ordinal();
+    }
+
     private static ItemStack backpackRenderStack(ItemStack backpack) {
         String model = null;
         if (backpack.isOf(ModItems.DIAMOND_BACKPACK)) {
@@ -94,33 +120,14 @@ public final class BackpackBlockEntityRenderer
     @Override
     public void render(BackpackBlockEntityRenderState state, MatrixStack matrices,
                        OrderedRenderCommandQueue renderQueue, CameraRenderState cameraState) {
-        if (state.itemRenderState.isEmpty()) return;
+        if (state.model == null) return;
 
         matrices.push();
         matrices.translate(0.5, 0.0, 0.5);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(
                 com.lime.backpacks.BackpackPlacement.modelRotationDegrees(state.rotation)));
 
-        // Use the model's ground transform and enlarge it back to the same
-        // natural scale as the backpack worn on a player. This keeps the pack
-        // upright and above the floor instead of applying the torso transform.
-        matrices.scale(2.0f, 2.0f, 2.0f);
-        // These bounds include the item's ground translation and scale. Place
-        // the lowest rendered vertex on y=0 and rotate around the model center.
-        var bounds = state.itemRenderState.getModelBoundingBox();
-        matrices.translate(-(bounds.minX + bounds.maxX) / 2.0, -bounds.minY,
-                -(bounds.minZ + bounds.maxZ) / 2.0);
-
-        state.itemRenderState.render(matrices, renderQueue, state.lightmapCoordinates,
-                OverlayTexture.DEFAULT_UV, 0);
-        if (!state.lanternGlowRenderState.isEmpty()) {
-            // Vanilla lanterns render their flame/glass at full brightness. Do
-            // the same here so redstone and other shader-colored light sources
-            // cannot tint the backpack's lantern overlay.
-            state.lanternGlowRenderState.render(matrices, renderQueue,
-                    net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                    OverlayTexture.DEFAULT_UV, 0);
-        }
+        state.model.submit(matrices, renderQueue, state.lightmapCoordinates, state.detail);
         matrices.pop();
     }
 }

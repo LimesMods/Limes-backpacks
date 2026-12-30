@@ -1,5 +1,6 @@
 package com.lime.backpacks.mixin.client;
 
+import com.lime.backpacks.client.PlacedBackpackModel;
 import com.lime.backpacks.client.LanternSwing;
 import com.lime.backpacks.client.LanternSprites;
 import com.lime.backpacks.client.LanternSwingRenderState;
@@ -38,6 +39,10 @@ abstract class ItemLayerRenderStateMixin {
             target = "Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;submitItem(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/item/ItemDisplayContext;III[ILjava/util/List;Lnet/minecraft/client/render/RenderLayer;Lnet/minecraft/client/render/item/ItemRenderState$Glint;)V"),
             index = 6, require = 1)
     private List<BakedQuad> limesbackpacks$swingLantern(List<BakedQuad> quads) {
+        if (field_55345 instanceof PlacedBackpackModel.Part part) {
+            List<BakedQuad> cached = part.cachedFaces();
+            if (cached != null) return cached;
+        }
         var state = (LanternSwingRenderState) field_55345;
         LanternSwing.Pose pose = state.limesbackpacks$getLanternPose();
         boolean replaceDarkFaces = state.limesbackpacks$replaceDarkLanternFaces();

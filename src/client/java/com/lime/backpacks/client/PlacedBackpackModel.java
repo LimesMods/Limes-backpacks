@@ -1,0 +1,172 @@
+package com.lime.backpacks.client;
+
+import net.minecraft.client.util.math.MatrixStack;
+import net.fabricmc.loader.api.FabricLoader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
+import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.model.BakedQuad;
+import java.util.List;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.item.ItemStack;
+import org.joml.Matrix4f;
+
+/** Static ground models only. The original item path still handles special materials and glint. */
+public final class PlacedBackpackModel {
+    private static final int FULL_BRIGHT = 0xf000f0;
+    private final Object contents;
+    private final Object customData;
+    private final Part body, glow;
+
+    private PlacedBackpackModel(ItemStack stack, Part body, Part glow) {
+        this.contents = stack.get(DataComponentTypes.CONTAINER);
+        this.customData = stack.get(DataComponentTypes.CUSTOM_DATA);
+        this.body = body;
+        this.glow = glow;
+    }
+
+    /** Keep vanilla's layer transforms and Iris item context around cached batches. */
+    public static final class Part extends ItemRenderState {
+        private Mesh mesh;
+        private int detail;
+
+        public List<BakedQuad> cachedFaces() {
+            return mesh == null ? null : mesh.view(detail);
+        }
+    }
+
+    boolean matches(ItemStack stack) {
+        return contents == stack.get(DataComponentTypes.CONTAINER) && customData == stack.get(DataComponentTypes.CUSTOM_DATA);
+    }
+
+    private static void center(MatrixStack pose, ItemRenderState state) {
+        pose.scale(2, 2, 2);
+        var bounds = state.getModelBoundingBox();
+        pose.translate(-(bounds.minX + bounds.maxX) / 2, -bounds.minY, -(bounds.minZ + bounds.maxZ) / 2);
+    }
+
+    void submit(MatrixStack pose, OrderedRenderCommandQueue queue, int light, int detail) {
+        if (body.isEmpty()) return;
+        center(pose, body);
+        body.detail = detail;
+        body.render(pose, queue, light, OverlayTexture.DEFAULT_UV, 0);
+        if (glow != null) glow.render(pose, queue, FULL_BRIGHT, OverlayTexture.DEFAULT_UV, 0);
+    }
+
+    private record Layer(Matrix4f transform, RenderLayer type, List<BakedQuad> quads) {}
+    private record Pair(List<BakedQuad> body, List<BakedQuad> glow) {}
+
+    /** Capture the actual baked item transformations, tint layers and lantern sprite once. */
+    static final class Baker extends OrderedRenderCommandQueueImpl {
+        private final Map<Pair, Mesh> geometry = new HashMap<>();
+        private Layer layer;
+        private boolean unsupported;
+
+        private static final boolean IRIS = FabricLoader.getInstance().isModLoaded("iris");
+
+        PlacedBackpackModel bake(ItemStack stack, Part base, Part light) {
+            unsupported = false;
+            var pose = new MatrixStack();
+            Layer body = capture(pose, base);
+            Layer glow = capture(pose, light);
+            if (unsupported || body == null) return new PlacedBackpackModel(stack, base, light);
+            // Without Iris, compatible full-emission glass can share one item
+            // submission with the body. Iris needs the separate lantern identity.
+            boolean merge = !IRIS && glow != null && body.type == glow.type && body.transform.equals(glow.transform)
+                    && glow.quads.stream().allMatch(q -> q.lightEmission() == 15
+                            && q.tintIndex() < 0);
+            var pair = new Pair(body.quads, merge ? glow.quads : List.of());
+            base.mesh = geometry.computeIfAbsent(pair, Mesh::new);
+            if (glow == null || merge) return new PlacedBackpackModel(stack, base, null);
+            light.mesh = geometry.computeIfAbsent(new Pair(List.of(), glow.quads), Mesh::new);
+            return new PlacedBackpackModel(stack, base, light);
+        }
+
+        private Layer capture(MatrixStack pose, ItemRenderState state) {
+            if (state.isEmpty()) return null;
+            layer = null;
+            state.render(pose, this, 0, OverlayTexture.DEFAULT_UV, 0);
+            if (layer == null) unsupported = true;
+            return layer;
+        }
+
+        @Override
+        public void submitItem(MatrixStack pose, ItemDisplayContext context, int light, int overlay, int outline,
+                               int[] colors, List<BakedQuad> quads, RenderLayer type, ItemRenderState.Glint foil) {
+            if (layer != null || foil != ItemRenderState.Glint.NONE || quads.isEmpty()) {
+                unsupported = true;
+                return;
+            }
+            layer = new Layer(new Matrix4f(pose.peek().getPositionMatrix()), type, quads);
+        }
+    }
+
+    // Share geometry across all colors using the same model and lantern.
+    private static final class Mesh {
+        final List<BakedQuad> full;
+        final Map<Integer, List<BakedQuad>> views = new HashMap<>();
+
+        Mesh(Pair pair) {
+            var faces = new ArrayList<BakedQuad>();
+            for (var face : pair.body) {
+                if (!hidden(face, pair.body)) faces.add(face);
+            }
+            faces.addAll(pair.glow);
+            full = List.copyOf(faces);
+        }
+
+        List<BakedQuad> view(int detail) {
+            if (detail == 0) return full;
+            var cached = views.get(detail);
+            if (cached != null) return cached;
+            var faces = new ArrayList<BakedQuad>();
+            float minArea = detail >= 64 ? 1.25f : 0.3f;
+            for (var face : full) {
+                if ((detail & (1 << face.face().ordinal())) != 0) continue;
+                float area = face.position0().distance(face.position1()) * face.position0().distance(face.position3()) * 256;
+                if (area >= minArea || face.sprite().getContents().getId().getPath().contains("lantern"))
+                    faces.add(face);
+            }
+            var view = List.copyOf(faces);
+            views.put(detail, view);
+            return view;
+        }
+    }
+
+    // Only discard a rectangular contact face entirely covered by the opposite
+    // side of an adjoining cuboid. Retain angled faces and partial overlaps.
+    private static boolean hidden(BakedQuad face, List<BakedQuad> quads) {
+        int axis = face.face().getAxis().ordinal();
+        int u = (axis + 1) % 3, v = (axis + 2) % 3;
+        if (!rectangle(face, axis, u, v)) return false;
+        for (var other : quads) {
+            if (other.face() != face.face().getOpposite()
+                    || other.position0().get(axis) != face.position0().get(axis)
+                    || !rectangle(other, axis, u, v)) continue;
+            if (covers(other, face, u) && covers(other, face, v)) return true;
+        }
+        return false;
+    }
+
+    private static boolean rectangle(BakedQuad q, int axis, int u, int v) {
+        var a = q.position0();
+        var b = q.position1();
+        var c = q.position2();
+        var d = q.position3();
+        return a.get(axis) == b.get(axis) && a.get(axis) == c.get(axis) && a.get(axis) == d.get(axis)
+                && ((a.get(u) == b.get(u) && b.get(v) == c.get(v) && c.get(u) == d.get(u) && d.get(v) == a.get(v))
+                || (a.get(v) == b.get(v) && b.get(u) == c.get(u) && c.get(v) == d.get(v) && d.get(u) == a.get(u)));
+    }
+
+    private static boolean covers(BakedQuad outer, BakedQuad inner, int axis) {
+        float a = outer.position0().get(axis), b = outer.position2().get(axis);
+        float c = inner.position0().get(axis), d = inner.position2().get(axis);
+        return Math.min(a, b) <= Math.min(c, d) && Math.max(a, b) >= Math.max(c, d);
+    }
+}

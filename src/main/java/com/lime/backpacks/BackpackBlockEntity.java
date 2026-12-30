@@ -38,7 +38,7 @@ public class BackpackBlockEntity extends BlockEntity implements SidedInventory {
         this.backpackStack = stack.copy();
         this.backpackStack.setCount(1);
         this.inventory = new BackpackInventory(this.backpackStack, backpack.getTier().getSlotCount());
-        syncLanternLight();
+        syncTier();
         markDirty();
     }
 
@@ -52,19 +52,13 @@ public class BackpackBlockEntity extends BlockEntity implements SidedInventory {
         if (updated != getCachedState()) world.setBlockState(pos, updated, Block.NOTIFY_ALL);
     }
 
-    private boolean refreshLight;
-
-    public void syncTier() {
-        // Old placed copper backpacks load with the default material until attached to the world.
-        if (refreshLight && world != null) {
-            refreshLight = false;
-            syncLanternLight();
-        }
-        // Upgrade already-placed backpacks from before tier-specific particles.
-        if (world != null && !world.isClient() && backpackStack.getItem() instanceof BackpackItem item
-                && getCachedState().get(BackpackBlock.TIER) != item.getTier().ordinal()) {
-            world.setBlockState(pos, getCachedState().with(BackpackBlock.TIER, item.getTier().ordinal()), 3);
-        }
+    // Repair legacy state once on load, and when the stored pack is replaced.
+    void syncTier() {
+        if (world == null || world.isClient() || !(backpackStack.getItem() instanceof BackpackItem item)) return;
+        BlockState state = getCachedState();
+        BlockState updated = BackpackLantern.placedLight(state, backpackStack)
+                .with(BackpackBlock.TIER, item.getTier().ordinal());
+        if (updated != state) world.setBlockState(pos, updated, Block.NOTIFY_ALL);
     }
 
     public ItemStack takeBackpack() {
@@ -110,7 +104,6 @@ public class BackpackBlockEntity extends BlockEntity implements SidedInventory {
             backpackStack = stack.copy();
             backpackStack.setCount(1);
             inventory = new BackpackInventory(backpackStack, backpack.getTier().getSlotCount());
-            refreshLight = true;
         }
     }
 

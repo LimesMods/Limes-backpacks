@@ -79,13 +79,6 @@ public class BackpackBlock extends BlockWithEntity {
     }
 
     @Override
-    public <T extends net.minecraft.block.entity.BlockEntity> net.minecraft.block.entity.BlockEntityTicker<T>
-            getTicker(World world, BlockState state, net.minecraft.block.entity.BlockEntityType<T> type) {
-        return world.isClient() ? null : validateTicker(type, ModBlocks.BACKPACK_BLOCK_ENTITY,
-                (w, p, s, entity) -> entity.syncTier());
-    }
-
-    @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         return interact(state, world, pos, player);
     }
