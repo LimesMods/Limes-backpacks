@@ -101,4 +101,71 @@ public final class IrisShaderCompat {
         return mapping;
     }
 
+    // Iris assigns one material to every face in a block. While Sodium is writing the
+    // fabric, temporarily use ordinary terrain shading. The emitter belongs to this
+    // chunk worker. Always restore its actual material before emitting the lantern.
+    public interface FabricLighting {
+        void limesbackpacks$setFabric(boolean fabric);
+    }
+
+    private record TerrainAccess(Method originalQuad, java.lang.reflect.Field owner, java.lang.reflect.Field material,
+                                 java.lang.reflect.Field emission) {
+        static TerrainAccess find() {
+            try {
+                var renderer = Class.forName("net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer");
+                var emitter = Class.forName("net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext$BlockEmitter");
+                var original = Class.forName("net.caffeinemc.mods.sodium.client.render.frapi.wrapper.MutableQuadViewWrapper")
+                        .getMethod("getOriginal");
+                var owner = emitter.getDeclaredField("this$0");
+                var material = renderer.getDeclaredField("blockId");
+                var emission = renderer.getDeclaredField("lightEmission");
+                if (material.getType() == int.class && emission.getType() == byte.class
+                        && owner.trySetAccessible() && material.trySetAccessible() && emission.trySetAccessible()) {
+                    return new TerrainAccess(original, owner, material, emission);
+                }
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+                // Optional integration. Other renderers still get normal Fabric quads.
+            }
+            return null;
+        }
+    }
+
+    private static final class Terrain {
+        static final TerrainAccess ACCESS = TerrainAccess.find();
+    }
+
+    static void emitFabric(Object emitter, Runnable emit) {
+        var access = Terrain.ACCESS;
+        if (access != null && access.originalQuad.getDeclaringClass().isInstance(emitter)) {
+            try {
+                Object quad = access.originalQuad.invoke(emitter);
+                if (!access.owner.getDeclaringClass().isInstance(quad)) {
+                    emit.run();
+                    return;
+                }
+                Object renderer = access.owner.get(quad);
+                if (access.material.getDeclaringClass().isInstance(renderer)) {
+                    int original = access.material.getInt(renderer);
+                    byte light = access.emission.getByte(renderer);
+                    FabricLighting lighting = original >= 0 && renderer instanceof FabricLighting f ? f : null;
+                    access.material.setInt(renderer, -1);
+                    try {
+                        // Complementary checks both the source emission and the vertex light level.
+                        access.emission.setByte(renderer, (byte) 0);
+                        if (lighting != null) lighting.limesbackpacks$setFabric(true);
+                        emit.run();
+                    } finally {
+                        if (lighting != null) lighting.limesbackpacks$setFabric(false);
+                        access.material.setInt(renderer, original);
+                        access.emission.setByte(renderer, light);
+                    }
+                    return;
+                }
+            } catch (ReflectiveOperationException ex) {
+                LOGGER.warn("Could not separate backpack and lantern terrain materials", ex);
+            }
+        }
+        emit.run();
+    }
+
 }

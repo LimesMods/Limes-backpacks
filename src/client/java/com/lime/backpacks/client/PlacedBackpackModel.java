@@ -45,7 +45,7 @@ public final class PlacedBackpackModel {
         return contents == stack.get(DataComponents.CONTAINER) && customData == stack.get(DataComponents.CUSTOM_DATA);
     }
 
-    private static void center(PoseStack pose, ItemStackRenderState state) {
+    static void center(PoseStack pose, ItemStackRenderState state) {
         pose.scale(2, 2, 2);
         var bounds = state.getModelBoundingBox();
         pose.translate(-(bounds.minX + bounds.maxX) / 2, -bounds.minY, -(bounds.minZ + bounds.maxZ) / 2);
@@ -148,7 +148,7 @@ public final class PlacedBackpackModel {
 
     // Only discard a rectangular contact face entirely covered by the opposite
     // side of an adjoining cuboid. Retain angled faces and partial overlaps.
-    private static boolean hidden(BakedQuad face, List<BakedQuad> quads) {
+    static boolean hidden(BakedQuad face, List<BakedQuad> quads) {
         int axis = face.direction().getAxis().ordinal();
         int u = (axis + 1) % 3, v = (axis + 2) % 3;
         if (!rectangle(face, axis, u, v)) return false;
