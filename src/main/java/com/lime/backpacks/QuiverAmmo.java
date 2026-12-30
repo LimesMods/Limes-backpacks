@@ -22,7 +22,11 @@ public final class QuiverAmmo {
     public static boolean hasStoredArrows(ItemStack stack) {
         if (!isQuiver(stack)) return false;
         var contents = stack.get(DataComponents.CONTAINER);
-        return contents != null && contents.nonEmptyItemCopyStream().anyMatch(s -> s.is(ItemTags.ARROWS));
+        if (contents == null) return false;
+        for (var entry : contents.nonEmptyItems()) {
+            if (entry.item().is(ItemTags.ARROWS)) return true;
+        }
+        return false;
     }
 
     public static Source findInInventory(Container inventory, Predicate<ItemStack> accepted) {
