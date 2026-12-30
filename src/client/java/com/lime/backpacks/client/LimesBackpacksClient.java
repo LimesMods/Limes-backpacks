@@ -44,6 +44,7 @@ public class LimesBackpacksClient implements ClientModInitializer {
         // A newly connected player is visible until they opt in.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> sentHidden = false);
         HandledScreens.register(ModScreenHandlers.BACKPACK_SCREEN_HANDLER, BackpackScreen::new);
+        BackpackTerrainModel.register();
         BlockEntityRendererFactories.register(ModBlocks.BACKPACK_BLOCK_ENTITY, BackpackBlockEntityRenderer::new);
         TOGGLE_LANTERN_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.limesbackpacks.toggle_lantern", InputUtil.Type.KEYSYM,

@@ -36,6 +36,12 @@ public final class BackpackBlockEntityRenderer
     }
 
     @Override
+    public boolean isInRenderDistance(BackpackBlockEntity entity, Vec3d cameraPos) {
+        return BackpackTerrainModel.dynamic(entity.getBackpack())
+                && BlockEntityRenderer.super.isInRenderDistance(entity, cameraPos);
+    }
+
+    @Override
     public BackpackBlockEntityRenderState createRenderState() {
         return new BackpackBlockEntityRenderState();
     }
@@ -48,7 +54,7 @@ public final class BackpackBlockEntityRenderer
         state.rotation = entity.getCachedState().get(BackpackBlock.ROTATION);
         ItemStack stack = entity.getBackpack();
         state.model = null;
-        if (entity.getWorld() == null || stack.isEmpty()) return;
+        if (entity.getWorld() == null || !BackpackTerrainModel.dynamic(stack)) return;
         var model = models.get(stack);
         if (model == null || !model.matches(stack)) {
             var body = new PlacedBackpackModel.Part();
@@ -89,7 +95,7 @@ public final class BackpackBlockEntityRenderer
         return 1 << (offset > 0 ? negative : positive).ordinal();
     }
 
-    private static ItemStack backpackRenderStack(ItemStack backpack) {
+    static ItemStack backpackRenderStack(ItemStack backpack) {
         String model = null;
         if (backpack.isOf(ModItems.DIAMOND_BACKPACK)) {
             model = "diamond_backpack_unlit";
@@ -106,7 +112,7 @@ public final class BackpackBlockEntityRenderer
         return renderStack;
     }
 
-    private static Identifier lanternGlowModel(ItemStack backpack) {
+    static Identifier lanternGlowModel(ItemStack backpack) {
         if (!BackpackLantern.isEnabled(backpack)) return null;
         if (backpack.isOf(ModItems.DIAMOND_BACKPACK)) {
             return Identifier.of("limesbackpacks", "diamond_backpack_lantern_glow");
