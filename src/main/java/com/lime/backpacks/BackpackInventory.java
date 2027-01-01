@@ -9,6 +9,17 @@ import net.minecraft.world.item.component.ItemContainerContents;
 public class BackpackInventory extends SimpleContainer {
     private final ItemStack backpackStack;
 
+    // Check only incoming stacks. Old nested items must remain readable and removable.
+    public static boolean canStore(ItemStack stack) {
+        if (stack.getItem() instanceof BackpackItem) return false;
+        var contents = stack.get(DataComponents.CONTAINER);
+        if (contents != null && !contents.nonEmptyItemCopyStream().allMatch(BackpackInventory::canStore)) {
+            return false;
+        }
+        var bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+        return bundle == null || bundle.itemCopies().allMatch(BackpackInventory::canStore);
+    }
+
     public BackpackInventory(ItemStack stack, int size) {
         super(size);
         this.backpackStack = stack;
