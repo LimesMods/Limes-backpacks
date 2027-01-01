@@ -191,7 +191,7 @@ public class BackpackBlockEntity extends BlockEntity implements WorldlyContainer
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return slot >= 0 && slot < getContainerSize() && !(stack.getItem() instanceof BackpackItem)
+        return slot >= 0 && slot < getContainerSize() && BackpackInventory.canStore(stack)
                 && getItem(slot).getCount() < getMaxStackSize(stack);
     }
 

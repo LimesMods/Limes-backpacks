@@ -59,6 +59,23 @@ public final class PlacedBackpackChecks {
         check(entity.canPlaceItemThroughFace(1, new ItemStack(Items.DIRT), Direction.DOWN), "Hopper insertion rejected normal item");
         check(!entity.canPlaceItemThroughFace(1, new ItemStack(ModItems.LEATHER_BACKPACK), Direction.DOWN),
                 "Placed backpack allows nested backpacks");
+        var shulker = new net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity(
+                BlockPos.ZERO, net.minecraft.world.level.block.Blocks.SHULKER_BOX.defaultBlockState());
+        check(!shulker.canPlaceItemThroughFace(0, new ItemStack(ModItems.LEATHER_BACKPACK), Direction.UP),
+                "Hopper bypassed the shulker box backpack restriction");
+        check(shulker.canPlaceItemThroughFace(0, new ItemStack(Items.DIAMOND), Direction.UP),
+                "Shulker box rejected ordinary cargo");
+        check(!shulker.canPlaceItemThroughFace(0, new ItemStack(Items.SHULKER_BOX), Direction.UP),
+                "Vanilla shulker nesting restriction was lost");
+
+        ItemStack box = new ItemStack(Items.SHULKER_BOX);
+        box.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+                List.of(new ItemStack(Items.DIAMOND))));
+        check(entity.canPlaceItemThroughFace(1, box, Direction.DOWN), "Ordinary shulker contents should be allowed");
+        box.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(
+                List.of(new ItemStack(ModItems.LEATHER_BACKPACK))));
+        check(!entity.canPlaceItemThroughFace(1, box, Direction.DOWN), "Hopper accepted a backpack in a shulker box");
+        check(!BackpackInventory.canStore(box), "Menu accepted a backpack in a shulker box");
 
         var restored = entity.getBackpack().copy();
         var restoredInventory = new BackpackInventory(restored, 81);
