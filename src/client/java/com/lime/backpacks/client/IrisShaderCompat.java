@@ -18,6 +18,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class IrisShaderCompat {
     private static final Logger LOGGER = LoggerFactory.getLogger("Lime's Backpacks/Iris Compat");
     private static boolean logged;
+    private static volatile int fabricMaterial = -1;
+
+    // Complementary skips height inferred from pixel brightness on banner cloth.
+    // Resolve the pack's own ID on reload. Other packs may animate banners.
+    static boolean hasFlatFabric() {
+        return fabricMaterial >= 0;
+    }
     private static Method currentPackMethod;
     private static Method irisConfigMethod;
     private static Method shadersEnabledMethod;
@@ -66,6 +73,7 @@ public final class IrisShaderCompat {
     }
 
     public static Object2IntMap<BlockState> addLanternMaterial(Object2IntMap<BlockState> mapping) {
+        fabricMaterial = -1;
         if (mapping == null) return null;
 
         int materialId = -1;
@@ -83,6 +91,10 @@ public final class IrisShaderCompat {
             return mapping;
         }
 
+        String pack = shaderPackName();
+        int cloth = pack != null && pack.toLowerCase(java.util.Locale.ROOT).contains("complementary")
+                ? mapping.getOrDefault(Blocks.WHITE_BANNER.defaultBlockState(), -1) : -1;
+        fabricMaterial = cloth;
         int soulId = mapping.getOrDefault(Blocks.SOUL_LANTERN.defaultBlockState(), materialId);
         int copperId = mapping.getOrDefault(Blocks.COPPER_LANTERN.unaffected().defaultBlockState(), materialId);
         int mappedStates = 0;
@@ -91,18 +103,20 @@ public final class IrisShaderCompat {
                 mapping.put(backpackState, backpackState.getValue(BackpackBlock.SOUL) ? soulId
                         : backpackState.getValue(BackpackBlock.COPPER) ? copperId : materialId);
                 mappedStates++;
+            } else if (cloth >= 0) {
+                mapping.put(backpackState, cloth);
             }
         }
         if (!logged) {
-            LOGGER.info("Mapped {} lit backpack states to Iris lantern materials regular={}, soul={}, copper={}.",
-                    mappedStates, materialId, soulId, copperId);
+            LOGGER.info("Mapped {} lit backpack states to Iris lantern materials regular={}, soul={}, copper={}, fabric={}.",
+                    mappedStates, materialId, soulId, copperId, cloth);
             logged = true;
         }
         return mapping;
     }
 
     // Iris assigns one material to every face in a block. While Sodium is writing the
-    // fabric, temporarily use ordinary terrain shading. The emitter belongs to this
+    // fabric, temporarily use cloth or ordinary terrain shading. The emitter belongs to this
     // chunk worker. Always restore its actual material before emitting the lantern.
     public interface FabricLighting {
         void limesbackpacks$setFabric(boolean fabric);
@@ -148,7 +162,7 @@ public final class IrisShaderCompat {
                     int original = access.material.getInt(renderer);
                     byte light = access.emission.getByte(renderer);
                     FabricLighting lighting = original >= 0 && renderer instanceof FabricLighting f ? f : null;
-                    access.material.setInt(renderer, -1);
+                    access.material.setInt(renderer, fabricMaterial);
                     try {
                         // Complementary checks both the source emission and the vertex light level.
                         access.emission.setByte(renderer, (byte) 0);
