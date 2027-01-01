@@ -84,7 +84,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
         Appearance key = appearance(entity);
         if (key == null) return null;
         var models = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
-        if (generation != models) {
+        if (generation != models || builder == null || builder.flatFabric != IrisShaderCompat.hasFlatFabric()) {
             generation = models;
             builder = new Builder();
         }
@@ -128,6 +128,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
     private static final class Builder extends SubmitNodeStorage {
         // Bound memory even when players continuously place different combinations.
         // Colors share transformed geometry. Snapshots contain no inventories or worlds.
+        final boolean flatFabric = IrisShaderCompat.hasFlatFabric();
         final Map<Appearance, Snapshot> appearances = bounded(16384);
         final Map<Geometry, List<BakedQuad>> geometry = bounded(1024);
 
@@ -173,7 +174,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
         public void submitItem(PoseStack pose, ItemDisplayContext context, int light, int overlay, int outline,
                                int[] colors, ItemQuads quads, ItemStackRenderState.FoilType foil) {
             var key = new Geometry(quads, new Matrix4f(pose.last().pose()));
-            layers.add(new Layer(geometry.computeIfAbsent(key, Builder::transform), colors.clone(), glow));
+            layers.add(new Layer(geometry.computeIfAbsent(key, this::transform), colors.clone(), glow));
         }
 
         // The front handle, side pocket and bedroll clasps share a 4 x 2 patch.
@@ -230,7 +231,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
                     v + (UVPair.unpackV(end) - v) * (rotated ? x : y));
         }
 
-        private static List<BakedQuad> transform(Geometry key) {
+        private List<BakedQuad> transform(Geometry key) {
             var atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
             var result = new ArrayList<BakedQuad>();
             Matrix4f matrix = key.transform;
@@ -247,7 +248,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
                         matrix.transformPosition(new Vector3f(face.position3())),
                         face.packedUV0(), face.packedUV1(), face.packedUV2(), face.packedUV3(),
                         Direction.rotate(matrix, face.direction()), face.materialInfo());
-                if (isMetalFastener(face, id)) {
+                if (!flatFabric && isMetalFastener(face, id)) {
                     splitFastener(placed, result);
                 } else {
                     result.add(placed);

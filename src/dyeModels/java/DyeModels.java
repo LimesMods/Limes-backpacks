@@ -299,6 +299,28 @@ public class DyeModels {
         terrainAtlas();
     }
 
+    // One non-aligned sprite can disable all four mip levels for the entire world.
+    // Keep item textures untouched. Only make block copies for incompatible sizes.
+    static boolean writeTerrainCopy(Path file, String name) throws Exception {
+        var image = ImageIO.read(file.toFile());
+        int w = image.getWidth(), h = image.getHeight();
+        if (w % 16 == 0 && h % 16 == 0) return false;
+        int width = (w + 15) / 16 * 16, height = (h + 15) / 16 * 16;
+        var copy = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) {
+            int v = (2 * y + 1) * h / (2 * height);
+            for (int x = 0; x < width; x++) {
+                int u = (2 * x + 1) * w / (2 * width);
+                copy.setRGB(x, y, image.getRGB(u, v));
+            }
+        }
+        // Minecraft automatically stitches textures/block under the placed sprite ID.
+        var target = output.resolve("textures/block/placed/item/" + name + ".png");
+        Files.createDirectories(target.getParent());
+        ImageIO.write(copy, "png", target.toFile());
+        return true;
+    }
+
     // Terrain meshes sample the block atlas. Give the same item sprites distinct block IDs
     // so the normal item atlas and inventory rendering stay unchanged.
     static void terrainAtlas() throws Exception {
@@ -313,6 +335,8 @@ public class DyeModels {
             try (var files = Files.walk(dir)) {
                 for (var file : files.filter(p -> p.toString().endsWith(".png")).sorted().toList()) {
                     String name = dir.relativize(file).toString().replace('\\', '/').replace(".png", "");
+                    // Legacy bedroll sheets are unused. The models use rolled_blanket_*.
+                    if (name.startsWith("sleeping_bag_") || writeTerrainCopy(file, name)) continue;
                     var obj = new JsonObject();
                     obj.addProperty("type", "minecraft:single");
                     obj.addProperty("resource", PREFIX + name);
