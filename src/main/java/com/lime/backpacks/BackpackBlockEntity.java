@@ -193,7 +193,7 @@ public class BackpackBlockEntity extends BlockEntity implements SidedInventory {
 
     @Override
     public boolean canInsert(int slot, ItemStack stack, Direction side) {
-        return slot >= 0 && slot < size() && !(stack.getItem() instanceof BackpackItem)
+        return slot >= 0 && slot < size() && BackpackInventory.canStore(stack)
                 && getStack(slot).getCount() < getMaxCount(stack);
     }
 

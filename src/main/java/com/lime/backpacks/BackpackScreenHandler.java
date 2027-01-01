@@ -28,7 +28,7 @@ public class BackpackScreenHandler extends ScreenHandler {
                 addSlot(new Slot(inventory, col + row * 9, 8 + col * 18, 18 + row * 18) {
                     @Override
                     public boolean canInsert(ItemStack stack) {
-                        return !(stack.getItem() instanceof BackpackItem);
+                        return BackpackInventory.canStore(stack);
                     }
                 });
             }
