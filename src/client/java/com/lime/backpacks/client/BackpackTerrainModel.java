@@ -84,7 +84,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
         Appearance key = appearance(entity);
         if (key == null) return null;
         var models = MinecraftClient.getInstance().getBakedModelManager().getBlockModels();
-        if (generation != models) {
+        if (generation != models || builder == null || builder.flatFabric != IrisShaderCompat.hasFlatFabric()) {
             generation = models;
             builder = new Builder();
         }
@@ -131,6 +131,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
     private static final class Builder extends OrderedRenderCommandQueueImpl {
         // Bound memory even when players continuously place different combinations.
         // Colors share transformed geometry. Snapshots contain no inventories or worlds.
+        final boolean flatFabric = IrisShaderCompat.hasFlatFabric();
         final Map<Appearance, Snapshot> appearances = bounded(16384);
         final Map<Geometry, List<BakedQuad>> geometry = bounded(1024);
 
@@ -176,24 +177,35 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
         public void submitItem(MatrixStack pose, ItemDisplayContext context, int light, int overlay, int outline,
                                int[] colors, List<BakedQuad> quads, RenderLayer type, ItemRenderState.Glint foil) {
             var key = new Geometry(quads, new Matrix4f(pose.peek().getPositionMatrix()));
-            layers.add(new Layer(geometry.computeIfAbsent(key, Builder::transform), colors.clone(), glow));
+            layers.add(new Layer(geometry.computeIfAbsent(key, this::transform), colors.clone(), glow));
         }
 
-        // Only the two large north-facing metal panels use the handle pattern.
-        // Leave the small corner fittings, leather and the distinct netherite patch alone.
-        private static boolean isMetalHandle(BakedQuad face, Identifier id) {
+        // The front handle, side pocket and bedroll clasps share a 4 x 2 patch.
+        // Skip the feet below y=7 and thin edging to keep the cached mesh small.
+        private static boolean isMetalFastener(BakedQuad face, Identifier id) {
             String path = id.getPath();
-            return face.face() == Direction.NORTH && id.getNamespace().equals("limesbackpacks")
-                    && (path.startsWith("item/dyed/trim_") || path.startsWith("item/armor_metal_"))
-                    && !path.equals("item/armor_metal_netherite")
-                    && Math.abs(face.position0().x() - face.position2().x()) > 1.5f / 16
-                    && Math.abs(face.position0().y() - face.position2().y()) > 0.8f / 16;
+            boolean inlay = path.startsWith("item/dyed/trim_");
+            if (!id.getNamespace().equals("limesbackpacks")
+                    || !(inlay || path.startsWith("item/armor_metal_"))
+                    || path.equals("item/armor_metal_netherite")) return false;
+
+            float y0 = face.position0().y(), y2 = face.position2().y();
+            if (Math.min(y0, y2) < 7f / 16 || Math.abs(y0 - y2) < 0.59f / 16) return false;
+
+            // Full inlay sprite or one sixteenth of the armour sheet on each axis.
+            // Allow for UV shrink during baking, but leave single-pixel faces intact.
+            var sprite = face.sprite();
+            float span = inlay ? 1f : 1f / 16;
+            long a = face.packedUV0(), b = face.packedUV2();
+            float du = Math.abs(Vector2f.getX(a) - Vector2f.getX(b)) / (sprite.getMaxU() - sprite.getMinU());
+            float dv = Math.abs(Vector2f.getY(a) - Vector2f.getY(b)) / (sprite.getMaxV() - sprite.getMinV());
+            return Math.abs(du - span) < span * 0.1f && Math.abs(dv - span) < span * 0.1f;
         }
 
         // Generated normals sample neighbouring texels within a quad. Keep each sample
         // inside its original metal pixel, including the buckle with its 90 degree UVs.
         // This runs once per cached mesh, never per frame.
-        private static void splitHandle(BakedQuad face, List<BakedQuad> result) {
+        private static void splitFastener(BakedQuad face, List<BakedQuad> result) {
             boolean rotated = Vector2f.getX(face.packedUV0()) != Vector2f.getX(face.packedUV1());
             int rows = rotated ? 4 : 2;
             int columns = rotated ? 2 : 4;
@@ -222,7 +234,7 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
                     v + (Vector2f.getY(end) - v) * (rotated ? x : y));
         }
 
-        private static List<BakedQuad> transform(Geometry key) {
+        private List<BakedQuad> transform(Geometry key) {
             var atlas = MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.BLOCKS);
             var result = new ArrayList<BakedQuad>();
             Matrix4f matrix = key.transform;
@@ -239,8 +251,8 @@ public final class BackpackTerrainModel extends WrapperBlockStateModel {
                         matrix.transformPosition(new Vector3f(face.position3())),
                         face.packedUV0(), face.packedUV1(), face.packedUV2(), face.packedUV3(),
                         face.tintIndex(), Direction.transform(matrix, face.face()), face.sprite(), face.shade(), face.lightEmission());
-                if (isMetalHandle(face, id)) {
-                    splitHandle(placed, result);
+                if (!flatFabric && isMetalFastener(face, id)) {
+                    splitFastener(placed, result);
                 } else {
                     result.add(placed);
                 }
