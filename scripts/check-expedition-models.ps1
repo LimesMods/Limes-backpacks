@@ -52,9 +52,10 @@ try {
         # Check every model element's cuboid bounds and every face's texture coordinates.
         foreach ($element in $model.elements) {
             foreach ($axis in 0..2) {
-                # Thin lantern glow/handle planes are intentional; all other elements need positive thickness.
+                # The strap return is a single east face. Keep checking its texture for opaque pixels.
                 $plane = $element.name -in @('vanilla_lantern_2','vanilla_lantern_3') -or $element.name.StartsWith('lantern_glow_')
-                if (($element.from[$axis] -gt $element.to[$axis]) -or (($element.from[$axis] -eq $element.to[$axis]) -and -not $plane) -or $element.from[$axis] -lt -16 -or $element.to[$axis] -gt 32) { throw "Invalid bounds: $tier/$($element.name)" }
+                $strapFace = $element.name -eq 'lantern_strap_return' -and $axis -eq 0 -and $null -ne $element.faces.east
+                if (($element.from[$axis] -gt $element.to[$axis]) -or (($element.from[$axis] -eq $element.to[$axis]) -and -not $plane -and -not $strapFace) -or $element.from[$axis] -lt -16 -or $element.to[$axis] -gt 32) { throw "Invalid bounds: $tier/$($element.name)" }
             }
             foreach ($face in $element.faces.PSObject.Properties) {
                 # Minecraft model UV coordinates are expected to stay within one 16x16 texture frame.
@@ -100,7 +101,7 @@ try {
         }
         if ($tier -eq 'netherite') {
             # Netherite carries the extra expedition equipment and must retain these named elements.
-            foreach ($required in @('flask_body','sleeping_bag_core','vanilla_lantern_0','quiver_base','arrow_shaft_0')) {
+            foreach ($required in @('waterskin_belly','sleeping_bag_roll_0','sleeping_bag_roll_1','sleeping_bag_roll_8','vanilla_lantern_0','quiver_base','arrow_shaft_0')) {
                 if (-not ($model.elements | Where-Object name -eq $required)) { throw "Missing $required" }
             }
         }
